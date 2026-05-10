@@ -1,0 +1,13 @@
+geopandas
+h3
+holidays
+matplotlib
+numpy
+pandas
+scikit-learn
+scipy
+shapely
+statsmodels
+torch
+tqdm
+

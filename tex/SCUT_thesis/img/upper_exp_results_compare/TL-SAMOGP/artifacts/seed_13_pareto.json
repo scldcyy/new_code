@@ -1,0 +1,2408 @@
+{
+  "algorithm": "TL-SAMOGP",
+  "seed": 13,
+  "config": {
+    "simulator_path": "generator/simulator_driver_nums=400_hex_scaling=0.017031373249357308_weekday.pkl",
+    "results_root": "upper_exp_results",
+    "seeds": [
+      7,
+      13,
+      23
+    ],
+    "algorithms": [
+      "TL-SAMOGP",
+      "TL-SAMODE",
+      "Upper-PPO"
+    ],
+    "eval_episodes": 1,
+    "test_simulator_path": null,
+    "test_eval_episodes": null,
+    "test_results_root": null,
+    "test_max_policies": 0,
+    "test_only": false,
+    "ref_state_size": 50,
+    "max_workers": 2,
+    "transfer_similarity_threshold": 1.0,
+    "population": 40,
+    "generations": 40,
+    "real_eval_quota": 5,
+    "gp_crossover": 0.9,
+    "gp_mutation": 0.1,
+    "gp_tournament": 2,
+    "gp_max_depth": 4,
+    "disable_surrogate_gp": false,
+    "disable_transfer_gp": false,
+    "de_f": 0.7,
+    "de_cr": 0.9,
+    "disable_surrogate_de": false,
+    "disable_transfer_de": false,
+    "ppo_iterations": 12,
+    "ppo_episodes_per_iter": 4,
+    "ppo_horizon": 5,
+    "ppo_hidden_dim": 64,
+    "ppo_actor_lr": 0.0003,
+    "ppo_critic_lr": 0.001,
+    "ppo_gamma": 0.99,
+    "ppo_gae_lambda": 0.95,
+    "ppo_clip_eps": 0.2,
+    "ppo_entropy_coef": 0.01,
+    "ppo_value_coef": 0.5,
+    "ppo_epochs": 6,
+    "ppo_minibatch_size": 64,
+    "enable_transfer_rl": false,
+    "disable_preference_conditioned_ppo": false
+  },
+  "policies": [
+    {
+      "fitness": [
+        66536.190333,
+        -1.028645,
+        -0.649287
+      ],
+      "formulas": {
+        "surge": "add(max(sd, sub(max(sd, sub(min(2.4217, nd), max(0.5539, t))), mul(max(t, -2.8416), mul(sd, mul(div(0.3041, tanh(cos(mul(sd, sqrt(t))))), sqrt(sin(sd))))))), 2.5649)",
+        "subsidy": "log(no)"
+      },
+      "representation": {
+        "type": "gp_tree",
+        "surge_tree": {
+          "kind": "func",
+          "value": "add",
+          "children": [
+            {
+              "kind": "func",
+              "value": "max",
+              "children": [
+                {
+                  "kind": "var",
+                  "value": "sd",
+                  "children": []
+                },
+                {
+                  "kind": "func",
+                  "value": "sub",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "max",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "sd",
+                          "children": []
+                        },
+                        {
+                          "kind": "func",
+                          "value": "sub",
+                          "children": [
+                            {
+                              "kind": "func",
+                              "value": "min",
+                              "children": [
+                                {
+                                  "kind": "const",
+                                  "value": 2.4217456652343428,
+                                  "children": []
+                                },
+                                {
+                                  "kind": "var",
+                                  "value": "nd",
+                                  "children": []
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "func",
+                              "value": "max",
+                              "children": [
+                                {
+                                  "kind": "const",
+                                  "value": 0.5538666627424167,
+                                  "children": []
+                                },
+                                {
+                                  "kind": "var",
+                                  "value": "t",
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "func",
+                      "value": "mul",
+                      "children": [
+                        {
+                          "kind": "func",
+                          "value": "max",
+                          "children": [
+                            {
+                              "kind": "var",
+                              "value": "t",
+                              "children": []
+                            },
+                            {
+                              "kind": "const",
+                              "value": -2.8415711242931927,
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "func",
+                          "value": "mul",
+                          "children": [
+                            {
+                              "kind": "var",
+                              "value": "sd",
+                              "children": []
+                            },
+                            {
+                              "kind": "func",
+                              "value": "mul",
+                              "children": [
+                                {
+                                  "kind": "func",
+                                  "value": "div",
+                                  "children": [
+                                    {
+                                      "kind": "const",
+                                      "value": 0.3041034948168573,
+                                      "children": []
+                                    },
+                                    {
+                                      "kind": "func",
+                                      "value": "tanh",
+                                      "children": [
+                                        {
+                                          "kind": "func",
+                                          "value": "cos",
+                                          "children": [
+                                            {
+                                              "kind": "func",
+                                              "value": "mul",
+                                              "children": [
+                                                {
+                                                  "kind": "var",
+                                                  "value": "sd",
+                                                  "children": []
+                                                },
+                                                {
+                                                  "kind": "func",
+                                                  "value": "sqrt",
+                                                  "children": [
+                                                    {
+                                                      "kind": "var",
+                                                      "value": "t",
+                                                      "children": []
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "func",
+                                  "value": "sqrt",
+                                  "children": [
+                                    {
+                                      "kind": "func",
+                                      "value": "sin",
+                                      "children": [
+                                        {
+                                          "kind": "var",
+                                          "value": "sd",
+                                          "children": []
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "const",
+              "value": 2.5649451318993375,
+              "children": []
+            }
+          ]
+        },
+        "subsidy_tree": {
+          "kind": "func",
+          "value": "log",
+          "children": [
+            {
+              "kind": "var",
+              "value": "no",
+              "children": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fitness": [
+        62750.978092,
+        -0.91129,
+        -0.587638
+      ],
+      "formulas": {
+        "surge": "add(max(sd, sub(max(sd, sub(min(2.4217, nd), max(t, -2.8416))), max(max(0.5539, mul(max(t, -2.8416), cos(cos(sqrt(log(-1.7566)))))), mul(mul(max(max(add(max(sd, sub(2.5649, max(max(0.5539, mul(max(t, -2.8416), div(0.3041, tanh(cos(nd))))), mul(t, mul(sd, sqrt(t)))))), 2.5649), -2.8416), -2.8416), cos(cos(sqrt(log(mul(mul(max(max(add(max(sd, sub(2.5649, max(max(0.5539, mul(max(t, -2.8416), cos(cos(max(0.5539, t))))), mul(t, mul(sd, sqrt(t)))))), 2.5649), -2.8416), -2.8416), cos(cos(sqrt(log(-1.7566))))), mul(sd, sqrt(t)))))))), mul(sd, sqrt(t)))))), 2.5649)",
+        "subsidy": "sqrt(max(sqrt(add(no, max(log(add(nd, sin(nd))), no))), log(nd)))"
+      },
+      "representation": {
+        "type": "gp_tree",
+        "surge_tree": {
+          "kind": "func",
+          "value": "add",
+          "children": [
+            {
+              "kind": "func",
+              "value": "max",
+              "children": [
+                {
+                  "kind": "var",
+                  "value": "sd",
+                  "children": []
+                },
+                {
+                  "kind": "func",
+                  "value": "sub",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "max",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "sd",
+                          "children": []
+                        },
+                        {
+                          "kind": "func",
+                          "value": "sub",
+                          "children": [
+                            {
+                              "kind": "func",
+                              "value": "min",
+                              "children": [
+                                {
+                                  "kind": "const",
+                                  "value": 2.4217456652343428,
+                                  "children": []
+                                },
+                                {
+                                  "kind": "var",
+                                  "value": "nd",
+                                  "children": []
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "func",
+                              "value": "max",
+                              "children": [
+                                {
+                                  "kind": "var",
+                                  "value": "t",
+                                  "children": []
+                                },
+                                {
+                                  "kind": "const",
+                                  "value": -2.8415711242931927,
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "func",
+                      "value": "max",
+                      "children": [
+                        {
+                          "kind": "func",
+                          "value": "max",
+                          "children": [
+                            {
+                              "kind": "const",
+                              "value": 0.5538666627424167,
+                              "children": []
+                            },
+                            {
+                              "kind": "func",
+                              "value": "mul",
+                              "children": [
+                                {
+                                  "kind": "func",
+                                  "value": "max",
+                                  "children": [
+                                    {
+                                      "kind": "var",
+                                      "value": "t",
+                                      "children": []
+                                    },
+                                    {
+                                      "kind": "const",
+                                      "value": -2.8415711242931927,
+                                      "children": []
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "func",
+                                  "value": "cos",
+                                  "children": [
+                                    {
+                                      "kind": "func",
+                                      "value": "cos",
+                                      "children": [
+                                        {
+                                          "kind": "func",
+                                          "value": "sqrt",
+                                          "children": [
+                                            {
+                                              "kind": "func",
+                                              "value": "log",
+                                              "children": [
+                                                {
+                                                  "kind": "const",
+                                                  "value": -1.7566433565368025,
+                                                  "children": []
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "func",
+                          "value": "mul",
+                          "children": [
+                            {
+                              "kind": "func",
+                              "value": "mul",
+                              "children": [
+                                {
+                                  "kind": "func",
+                                  "value": "max",
+                                  "children": [
+                                    {
+                                      "kind": "func",
+                                      "value": "max",
+                                      "children": [
+                                        {
+                                          "kind": "func",
+                                          "value": "add",
+                                          "children": [
+                                            {
+                                              "kind": "func",
+                                              "value": "max",
+                                              "children": [
+                                                {
+                                                  "kind": "var",
+                                                  "value": "sd",
+                                                  "children": []
+                                                },
+                                                {
+                                                  "kind": "func",
+                                                  "value": "sub",
+                                                  "children": [
+                                                    {
+                                                      "kind": "const",
+                                                      "value": 2.5649451318993375,
+                                                      "children": []
+                                                    },
+                                                    {
+                                                      "kind": "func",
+                                                      "value": "max",
+                                                      "children": [
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "max",
+                                                          "children": [
+                                                            {
+                                                              "kind": "const",
+                                                              "value": 0.5538666627424167,
+                                                              "children": []
+                                                            },
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "mul",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "max",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "var",
+                                                                      "value": "t",
+                                                                      "children": []
+                                                                    },
+                                                                    {
+                                                                      "kind": "const",
+                                                                      "value": -2.8415711242931927,
+                                                                      "children": []
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "div",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "const",
+                                                                      "value": 0.3041034948168573,
+                                                                      "children": []
+                                                                    },
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "tanh",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "func",
+                                                                          "value": "cos",
+                                                                          "children": [
+                                                                            {
+                                                                              "kind": "var",
+                                                                              "value": "nd",
+                                                                              "children": []
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "mul",
+                                                          "children": [
+                                                            {
+                                                              "kind": "var",
+                                                              "value": "t",
+                                                              "children": []
+                                                            },
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "mul",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "var",
+                                                                  "value": "sd",
+                                                                  "children": []
+                                                                },
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "sqrt",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "var",
+                                                                      "value": "t",
+                                                                      "children": []
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "kind": "const",
+                                              "value": 2.5649451318993375,
+                                              "children": []
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "kind": "const",
+                                          "value": -2.8415711242931927,
+                                          "children": []
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "kind": "const",
+                                      "value": -2.8415711242931927,
+                                      "children": []
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "func",
+                                  "value": "cos",
+                                  "children": [
+                                    {
+                                      "kind": "func",
+                                      "value": "cos",
+                                      "children": [
+                                        {
+                                          "kind": "func",
+                                          "value": "sqrt",
+                                          "children": [
+                                            {
+                                              "kind": "func",
+                                              "value": "log",
+                                              "children": [
+                                                {
+                                                  "kind": "func",
+                                                  "value": "mul",
+                                                  "children": [
+                                                    {
+                                                      "kind": "func",
+                                                      "value": "mul",
+                                                      "children": [
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "max",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "max",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "add",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "max",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "var",
+                                                                          "value": "sd",
+                                                                          "children": []
+                                                                        },
+                                                                        {
+                                                                          "kind": "func",
+                                                                          "value": "sub",
+                                                                          "children": [
+                                                                            {
+                                                                              "kind": "const",
+                                                                              "value": 2.5649451318993375,
+                                                                              "children": []
+                                                                            },
+                                                                            {
+                                                                              "kind": "func",
+                                                                              "value": "max",
+                                                                              "children": [
+                                                                                {
+                                                                                  "kind": "func",
+                                                                                  "value": "max",
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "kind": "const",
+                                                                                      "value": 0.5538666627424167,
+                                                                                      "children": []
+                                                                                    },
+                                                                                    {
+                                                                                      "kind": "func",
+                                                                                      "value": "mul",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "kind": "func",
+                                                                                          "value": "max",
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "kind": "var",
+                                                                                              "value": "t",
+                                                                                              "children": []
+                                                                                            },
+                                                                                            {
+                                                                                              "kind": "const",
+                                                                                              "value": -2.8415711242931927,
+                                                                                              "children": []
+                                                                                            }
+                                                                                          ]
+                                                                                        },
+                                                                                        {
+                                                                                          "kind": "func",
+                                                                                          "value": "cos",
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "kind": "func",
+                                                                                              "value": "cos",
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "kind": "func",
+                                                                                                  "value": "max",
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "kind": "const",
+                                                                                                      "value": 0.5538666627424167,
+                                                                                                      "children": []
+                                                                                                    },
+                                                                                                    {
+                                                                                                      "kind": "var",
+                                                                                                      "value": "t",
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                },
+                                                                                {
+                                                                                  "kind": "func",
+                                                                                  "value": "mul",
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "kind": "var",
+                                                                                      "value": "t",
+                                                                                      "children": []
+                                                                                    },
+                                                                                    {
+                                                                                      "kind": "func",
+                                                                                      "value": "mul",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "kind": "var",
+                                                                                          "value": "sd",
+                                                                                          "children": []
+                                                                                        },
+                                                                                        {
+                                                                                          "kind": "func",
+                                                                                          "value": "sqrt",
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "kind": "var",
+                                                                                              "value": "t",
+                                                                                              "children": []
+                                                                                            }
+                                                                                          ]
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    },
+                                                                    {
+                                                                      "kind": "const",
+                                                                      "value": 2.5649451318993375,
+                                                                      "children": []
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "kind": "const",
+                                                                  "value": -2.8415711242931927,
+                                                                  "children": []
+                                                                }
+                                                              ]
+                                                            },
+                                                            {
+                                                              "kind": "const",
+                                                              "value": -2.8415711242931927,
+                                                              "children": []
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "cos",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "cos",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "sqrt",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "log",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "const",
+                                                                          "value": -1.7566433565368025,
+                                                                          "children": []
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      "kind": "func",
+                                                      "value": "mul",
+                                                      "children": [
+                                                        {
+                                                          "kind": "var",
+                                                          "value": "sd",
+                                                          "children": []
+                                                        },
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "sqrt",
+                                                          "children": [
+                                                            {
+                                                              "kind": "var",
+                                                              "value": "t",
+                                                              "children": []
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "func",
+                              "value": "mul",
+                              "children": [
+                                {
+                                  "kind": "var",
+                                  "value": "sd",
+                                  "children": []
+                                },
+                                {
+                                  "kind": "func",
+                                  "value": "sqrt",
+                                  "children": [
+                                    {
+                                      "kind": "var",
+                                      "value": "t",
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "const",
+              "value": 2.5649451318993375,
+              "children": []
+            }
+          ]
+        },
+        "subsidy_tree": {
+          "kind": "func",
+          "value": "sqrt",
+          "children": [
+            {
+              "kind": "func",
+              "value": "max",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "sqrt",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "add",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "no",
+                          "children": []
+                        },
+                        {
+                          "kind": "func",
+                          "value": "max",
+                          "children": [
+                            {
+                              "kind": "func",
+                              "value": "log",
+                              "children": [
+                                {
+                                  "kind": "func",
+                                  "value": "add",
+                                  "children": [
+                                    {
+                                      "kind": "var",
+                                      "value": "nd",
+                                      "children": []
+                                    },
+                                    {
+                                      "kind": "func",
+                                      "value": "sin",
+                                      "children": [
+                                        {
+                                          "kind": "var",
+                                          "value": "nd",
+                                          "children": []
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "var",
+                              "value": "no",
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "func",
+                  "value": "log",
+                  "children": [
+                    {
+                      "kind": "var",
+                      "value": "nd",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fitness": [
+        67375.412178,
+        -1.068193,
+        -0.670036
+      ],
+      "formulas": {
+        "surge": "add(max(sd, sub(2.5649, max(max(0.5539, mul(max(t, -2.8416), cos(cos(max(max(max(0.5539, mul(max(t, -2.8416), cos(cos(sqrt(log(-1.7566)))))), mul(mul(max(max(add(max(sqrt(log(-1.7566)), sub(2.5649, max(max(0.5539, mul(max(0.3041, -2.8416), div(0.3041, tanh(cos(nd))))), mul(t, mul(sd, sqrt(t)))))), 2.5649), -2.8416), -2.8416), cos(cos(sqrt(log(-1.7566))))), mul(sd, sqrt(t)))), mul(max(t, mul(max(max(0.5539, mul(max(t, -2.8416), cos(cos(max(nd, mul(max(-2.8416, -2.8416), cos(cos(sub(min(2.4217, nd), max(0.5539, t)))))))))), t), cos(cos(max(nd, mul(max(t, -2.8416), cos(cos(sqrt(log(-1.7566)))))))))), cos(cos(sqrt(log(-1.7566)))))))))), mul(t, mul(sd, sqrt(t)))))), 2.5649)",
+        "subsidy": "log(no)"
+      },
+      "representation": {
+        "type": "gp_tree",
+        "surge_tree": {
+          "kind": "func",
+          "value": "add",
+          "children": [
+            {
+              "kind": "func",
+              "value": "max",
+              "children": [
+                {
+                  "kind": "var",
+                  "value": "sd",
+                  "children": []
+                },
+                {
+                  "kind": "func",
+                  "value": "sub",
+                  "children": [
+                    {
+                      "kind": "const",
+                      "value": 2.5649451318993375,
+                      "children": []
+                    },
+                    {
+                      "kind": "func",
+                      "value": "max",
+                      "children": [
+                        {
+                          "kind": "func",
+                          "value": "max",
+                          "children": [
+                            {
+                              "kind": "const",
+                              "value": 0.5538666627424167,
+                              "children": []
+                            },
+                            {
+                              "kind": "func",
+                              "value": "mul",
+                              "children": [
+                                {
+                                  "kind": "func",
+                                  "value": "max",
+                                  "children": [
+                                    {
+                                      "kind": "var",
+                                      "value": "t",
+                                      "children": []
+                                    },
+                                    {
+                                      "kind": "const",
+                                      "value": -2.8415711242931927,
+                                      "children": []
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "func",
+                                  "value": "cos",
+                                  "children": [
+                                    {
+                                      "kind": "func",
+                                      "value": "cos",
+                                      "children": [
+                                        {
+                                          "kind": "func",
+                                          "value": "max",
+                                          "children": [
+                                            {
+                                              "kind": "func",
+                                              "value": "max",
+                                              "children": [
+                                                {
+                                                  "kind": "func",
+                                                  "value": "max",
+                                                  "children": [
+                                                    {
+                                                      "kind": "const",
+                                                      "value": 0.5538666627424167,
+                                                      "children": []
+                                                    },
+                                                    {
+                                                      "kind": "func",
+                                                      "value": "mul",
+                                                      "children": [
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "max",
+                                                          "children": [
+                                                            {
+                                                              "kind": "var",
+                                                              "value": "t",
+                                                              "children": []
+                                                            },
+                                                            {
+                                                              "kind": "const",
+                                                              "value": -2.8415711242931927,
+                                                              "children": []
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "cos",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "cos",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "sqrt",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "log",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "const",
+                                                                          "value": -1.7566433565368025,
+                                                                          "children": []
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "kind": "func",
+                                                  "value": "mul",
+                                                  "children": [
+                                                    {
+                                                      "kind": "func",
+                                                      "value": "mul",
+                                                      "children": [
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "max",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "max",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "add",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "max",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "func",
+                                                                          "value": "sqrt",
+                                                                          "children": [
+                                                                            {
+                                                                              "kind": "func",
+                                                                              "value": "log",
+                                                                              "children": [
+                                                                                {
+                                                                                  "kind": "const",
+                                                                                  "value": -1.7566433565368025,
+                                                                                  "children": []
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        },
+                                                                        {
+                                                                          "kind": "func",
+                                                                          "value": "sub",
+                                                                          "children": [
+                                                                            {
+                                                                              "kind": "const",
+                                                                              "value": 2.5649451318993375,
+                                                                              "children": []
+                                                                            },
+                                                                            {
+                                                                              "kind": "func",
+                                                                              "value": "max",
+                                                                              "children": [
+                                                                                {
+                                                                                  "kind": "func",
+                                                                                  "value": "max",
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "kind": "const",
+                                                                                      "value": 0.5538666627424167,
+                                                                                      "children": []
+                                                                                    },
+                                                                                    {
+                                                                                      "kind": "func",
+                                                                                      "value": "mul",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "kind": "func",
+                                                                                          "value": "max",
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "kind": "const",
+                                                                                              "value": 0.3041034948168573,
+                                                                                              "children": []
+                                                                                            },
+                                                                                            {
+                                                                                              "kind": "const",
+                                                                                              "value": -2.8415711242931927,
+                                                                                              "children": []
+                                                                                            }
+                                                                                          ]
+                                                                                        },
+                                                                                        {
+                                                                                          "kind": "func",
+                                                                                          "value": "div",
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "kind": "const",
+                                                                                              "value": 0.3041034948168573,
+                                                                                              "children": []
+                                                                                            },
+                                                                                            {
+                                                                                              "kind": "func",
+                                                                                              "value": "tanh",
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "kind": "func",
+                                                                                                  "value": "cos",
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "kind": "var",
+                                                                                                      "value": "nd",
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                },
+                                                                                {
+                                                                                  "kind": "func",
+                                                                                  "value": "mul",
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "kind": "var",
+                                                                                      "value": "t",
+                                                                                      "children": []
+                                                                                    },
+                                                                                    {
+                                                                                      "kind": "func",
+                                                                                      "value": "mul",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "kind": "var",
+                                                                                          "value": "sd",
+                                                                                          "children": []
+                                                                                        },
+                                                                                        {
+                                                                                          "kind": "func",
+                                                                                          "value": "sqrt",
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "kind": "var",
+                                                                                              "value": "t",
+                                                                                              "children": []
+                                                                                            }
+                                                                                          ]
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    },
+                                                                    {
+                                                                      "kind": "const",
+                                                                      "value": 2.5649451318993375,
+                                                                      "children": []
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "kind": "const",
+                                                                  "value": -2.8415711242931927,
+                                                                  "children": []
+                                                                }
+                                                              ]
+                                                            },
+                                                            {
+                                                              "kind": "const",
+                                                              "value": -2.8415711242931927,
+                                                              "children": []
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "cos",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "cos",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "sqrt",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "log",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "const",
+                                                                          "value": -1.7566433565368025,
+                                                                          "children": []
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      "kind": "func",
+                                                      "value": "mul",
+                                                      "children": [
+                                                        {
+                                                          "kind": "var",
+                                                          "value": "sd",
+                                                          "children": []
+                                                        },
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "sqrt",
+                                                          "children": [
+                                                            {
+                                                              "kind": "var",
+                                                              "value": "t",
+                                                              "children": []
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "kind": "func",
+                                              "value": "mul",
+                                              "children": [
+                                                {
+                                                  "kind": "func",
+                                                  "value": "max",
+                                                  "children": [
+                                                    {
+                                                      "kind": "var",
+                                                      "value": "t",
+                                                      "children": []
+                                                    },
+                                                    {
+                                                      "kind": "func",
+                                                      "value": "mul",
+                                                      "children": [
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "max",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "max",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "const",
+                                                                  "value": 0.5538666627424167,
+                                                                  "children": []
+                                                                },
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "mul",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "max",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "var",
+                                                                          "value": "t",
+                                                                          "children": []
+                                                                        },
+                                                                        {
+                                                                          "kind": "const",
+                                                                          "value": -2.8415711242931927,
+                                                                          "children": []
+                                                                        }
+                                                                      ]
+                                                                    },
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "cos",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "func",
+                                                                          "value": "cos",
+                                                                          "children": [
+                                                                            {
+                                                                              "kind": "func",
+                                                                              "value": "max",
+                                                                              "children": [
+                                                                                {
+                                                                                  "kind": "var",
+                                                                                  "value": "nd",
+                                                                                  "children": []
+                                                                                },
+                                                                                {
+                                                                                  "kind": "func",
+                                                                                  "value": "mul",
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "kind": "func",
+                                                                                      "value": "max",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "kind": "const",
+                                                                                          "value": -2.8415711242931927,
+                                                                                          "children": []
+                                                                                        },
+                                                                                        {
+                                                                                          "kind": "const",
+                                                                                          "value": -2.8415711242931927,
+                                                                                          "children": []
+                                                                                        }
+                                                                                      ]
+                                                                                    },
+                                                                                    {
+                                                                                      "kind": "func",
+                                                                                      "value": "cos",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "kind": "func",
+                                                                                          "value": "cos",
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "kind": "func",
+                                                                                              "value": "sub",
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "kind": "func",
+                                                                                                  "value": "min",
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "kind": "const",
+                                                                                                      "value": 2.4217456652343428,
+                                                                                                      "children": []
+                                                                                                    },
+                                                                                                    {
+                                                                                                      "kind": "var",
+                                                                                                      "value": "nd",
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                },
+                                                                                                {
+                                                                                                  "kind": "func",
+                                                                                                  "value": "max",
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "kind": "const",
+                                                                                                      "value": 0.5538666627424167,
+                                                                                                      "children": []
+                                                                                                    },
+                                                                                                    {
+                                                                                                      "kind": "var",
+                                                                                                      "value": "t",
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            },
+                                                            {
+                                                              "kind": "var",
+                                                              "value": "t",
+                                                              "children": []
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "cos",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "cos",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "max",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "var",
+                                                                      "value": "nd",
+                                                                      "children": []
+                                                                    },
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "mul",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "func",
+                                                                          "value": "max",
+                                                                          "children": [
+                                                                            {
+                                                                              "kind": "var",
+                                                                              "value": "t",
+                                                                              "children": []
+                                                                            },
+                                                                            {
+                                                                              "kind": "const",
+                                                                              "value": -2.8415711242931927,
+                                                                              "children": []
+                                                                            }
+                                                                          ]
+                                                                        },
+                                                                        {
+                                                                          "kind": "func",
+                                                                          "value": "cos",
+                                                                          "children": [
+                                                                            {
+                                                                              "kind": "func",
+                                                                              "value": "cos",
+                                                                              "children": [
+                                                                                {
+                                                                                  "kind": "func",
+                                                                                  "value": "sqrt",
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "kind": "func",
+                                                                                      "value": "log",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "kind": "const",
+                                                                                          "value": -1.7566433565368025,
+                                                                                          "children": []
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "kind": "func",
+                                                  "value": "cos",
+                                                  "children": [
+                                                    {
+                                                      "kind": "func",
+                                                      "value": "cos",
+                                                      "children": [
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "sqrt",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "log",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "const",
+                                                                  "value": -1.7566433565368025,
+                                                                  "children": []
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "func",
+                          "value": "mul",
+                          "children": [
+                            {
+                              "kind": "var",
+                              "value": "t",
+                              "children": []
+                            },
+                            {
+                              "kind": "func",
+                              "value": "mul",
+                              "children": [
+                                {
+                                  "kind": "var",
+                                  "value": "sd",
+                                  "children": []
+                                },
+                                {
+                                  "kind": "func",
+                                  "value": "sqrt",
+                                  "children": [
+                                    {
+                                      "kind": "var",
+                                      "value": "t",
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "const",
+              "value": 2.5649451318993375,
+              "children": []
+            }
+          ]
+        },
+        "subsidy_tree": {
+          "kind": "func",
+          "value": "log",
+          "children": [
+            {
+              "kind": "var",
+              "value": "no",
+              "children": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fitness": [
+        69403.050197,
+        -1.070175,
+        -0.652099
+      ],
+      "formulas": {
+        "surge": "add(max(sd, sub(2.5649, max(max(0.5539, mul(max(t, -2.8416), cos(cos(max(max(max(0.5539, mul(max(t, -2.8416), cos(cos(sqrt(log(-1.7566)))))), mul(mul(max(max(add(max(sqrt(log(-1.7566)), sub(2.5649, max(max(0.5539, mul(max(0.3041, -2.8416), div(0.3041, tanh(cos(nd))))), mul(t, mul(sd, sqrt(t)))))), 2.5649), -2.8416), -2.8416), cos(cos(sqrt(log(-1.7566))))), mul(sd, sqrt(t)))), mul(max(t, mul(max(max(0.5539, mul(max(t, -2.8416), cos(cos(max(nd, mul(max(-2.8416, -2.8416), cos(cos(sub(min(2.4217, nd), max(0.5539, t)))))))))), t), cos(cos(max(nd, mul(max(t, -2.8416), cos(cos(sqrt(log(-1.7566)))))))))), cos(cos(sqrt(log(-1.7566)))))))))), mul(t, mul(sd, mul(max(t, 0.5539), cos(cos(sqrt(log(-1.7566)))))))))), 2.5649)",
+        "subsidy": "log(add(no, sin(nd)))"
+      },
+      "representation": {
+        "type": "gp_tree",
+        "surge_tree": {
+          "kind": "func",
+          "value": "add",
+          "children": [
+            {
+              "kind": "func",
+              "value": "max",
+              "children": [
+                {
+                  "kind": "var",
+                  "value": "sd",
+                  "children": []
+                },
+                {
+                  "kind": "func",
+                  "value": "sub",
+                  "children": [
+                    {
+                      "kind": "const",
+                      "value": 2.5649451318993375,
+                      "children": []
+                    },
+                    {
+                      "kind": "func",
+                      "value": "max",
+                      "children": [
+                        {
+                          "kind": "func",
+                          "value": "max",
+                          "children": [
+                            {
+                              "kind": "const",
+                              "value": 0.5538666627424167,
+                              "children": []
+                            },
+                            {
+                              "kind": "func",
+                              "value": "mul",
+                              "children": [
+                                {
+                                  "kind": "func",
+                                  "value": "max",
+                                  "children": [
+                                    {
+                                      "kind": "var",
+                                      "value": "t",
+                                      "children": []
+                                    },
+                                    {
+                                      "kind": "const",
+                                      "value": -2.8415711242931927,
+                                      "children": []
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "func",
+                                  "value": "cos",
+                                  "children": [
+                                    {
+                                      "kind": "func",
+                                      "value": "cos",
+                                      "children": [
+                                        {
+                                          "kind": "func",
+                                          "value": "max",
+                                          "children": [
+                                            {
+                                              "kind": "func",
+                                              "value": "max",
+                                              "children": [
+                                                {
+                                                  "kind": "func",
+                                                  "value": "max",
+                                                  "children": [
+                                                    {
+                                                      "kind": "const",
+                                                      "value": 0.5538666627424167,
+                                                      "children": []
+                                                    },
+                                                    {
+                                                      "kind": "func",
+                                                      "value": "mul",
+                                                      "children": [
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "max",
+                                                          "children": [
+                                                            {
+                                                              "kind": "var",
+                                                              "value": "t",
+                                                              "children": []
+                                                            },
+                                                            {
+                                                              "kind": "const",
+                                                              "value": -2.8415711242931927,
+                                                              "children": []
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "cos",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "cos",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "sqrt",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "log",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "const",
+                                                                          "value": -1.7566433565368025,
+                                                                          "children": []
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "kind": "func",
+                                                  "value": "mul",
+                                                  "children": [
+                                                    {
+                                                      "kind": "func",
+                                                      "value": "mul",
+                                                      "children": [
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "max",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "max",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "add",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "max",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "func",
+                                                                          "value": "sqrt",
+                                                                          "children": [
+                                                                            {
+                                                                              "kind": "func",
+                                                                              "value": "log",
+                                                                              "children": [
+                                                                                {
+                                                                                  "kind": "const",
+                                                                                  "value": -1.7566433565368025,
+                                                                                  "children": []
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        },
+                                                                        {
+                                                                          "kind": "func",
+                                                                          "value": "sub",
+                                                                          "children": [
+                                                                            {
+                                                                              "kind": "const",
+                                                                              "value": 2.5649451318993375,
+                                                                              "children": []
+                                                                            },
+                                                                            {
+                                                                              "kind": "func",
+                                                                              "value": "max",
+                                                                              "children": [
+                                                                                {
+                                                                                  "kind": "func",
+                                                                                  "value": "max",
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "kind": "const",
+                                                                                      "value": 0.5538666627424167,
+                                                                                      "children": []
+                                                                                    },
+                                                                                    {
+                                                                                      "kind": "func",
+                                                                                      "value": "mul",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "kind": "func",
+                                                                                          "value": "max",
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "kind": "const",
+                                                                                              "value": 0.3041034948168573,
+                                                                                              "children": []
+                                                                                            },
+                                                                                            {
+                                                                                              "kind": "const",
+                                                                                              "value": -2.8415711242931927,
+                                                                                              "children": []
+                                                                                            }
+                                                                                          ]
+                                                                                        },
+                                                                                        {
+                                                                                          "kind": "func",
+                                                                                          "value": "div",
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "kind": "const",
+                                                                                              "value": 0.3041034948168573,
+                                                                                              "children": []
+                                                                                            },
+                                                                                            {
+                                                                                              "kind": "func",
+                                                                                              "value": "tanh",
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "kind": "func",
+                                                                                                  "value": "cos",
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "kind": "var",
+                                                                                                      "value": "nd",
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                },
+                                                                                {
+                                                                                  "kind": "func",
+                                                                                  "value": "mul",
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "kind": "var",
+                                                                                      "value": "t",
+                                                                                      "children": []
+                                                                                    },
+                                                                                    {
+                                                                                      "kind": "func",
+                                                                                      "value": "mul",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "kind": "var",
+                                                                                          "value": "sd",
+                                                                                          "children": []
+                                                                                        },
+                                                                                        {
+                                                                                          "kind": "func",
+                                                                                          "value": "sqrt",
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "kind": "var",
+                                                                                              "value": "t",
+                                                                                              "children": []
+                                                                                            }
+                                                                                          ]
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    },
+                                                                    {
+                                                                      "kind": "const",
+                                                                      "value": 2.5649451318993375,
+                                                                      "children": []
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "kind": "const",
+                                                                  "value": -2.8415711242931927,
+                                                                  "children": []
+                                                                }
+                                                              ]
+                                                            },
+                                                            {
+                                                              "kind": "const",
+                                                              "value": -2.8415711242931927,
+                                                              "children": []
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "cos",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "cos",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "sqrt",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "log",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "const",
+                                                                          "value": -1.7566433565368025,
+                                                                          "children": []
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      "kind": "func",
+                                                      "value": "mul",
+                                                      "children": [
+                                                        {
+                                                          "kind": "var",
+                                                          "value": "sd",
+                                                          "children": []
+                                                        },
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "sqrt",
+                                                          "children": [
+                                                            {
+                                                              "kind": "var",
+                                                              "value": "t",
+                                                              "children": []
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "kind": "func",
+                                              "value": "mul",
+                                              "children": [
+                                                {
+                                                  "kind": "func",
+                                                  "value": "max",
+                                                  "children": [
+                                                    {
+                                                      "kind": "var",
+                                                      "value": "t",
+                                                      "children": []
+                                                    },
+                                                    {
+                                                      "kind": "func",
+                                                      "value": "mul",
+                                                      "children": [
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "max",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "max",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "const",
+                                                                  "value": 0.5538666627424167,
+                                                                  "children": []
+                                                                },
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "mul",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "max",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "var",
+                                                                          "value": "t",
+                                                                          "children": []
+                                                                        },
+                                                                        {
+                                                                          "kind": "const",
+                                                                          "value": -2.8415711242931927,
+                                                                          "children": []
+                                                                        }
+                                                                      ]
+                                                                    },
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "cos",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "func",
+                                                                          "value": "cos",
+                                                                          "children": [
+                                                                            {
+                                                                              "kind": "func",
+                                                                              "value": "max",
+                                                                              "children": [
+                                                                                {
+                                                                                  "kind": "var",
+                                                                                  "value": "nd",
+                                                                                  "children": []
+                                                                                },
+                                                                                {
+                                                                                  "kind": "func",
+                                                                                  "value": "mul",
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "kind": "func",
+                                                                                      "value": "max",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "kind": "const",
+                                                                                          "value": -2.8415711242931927,
+                                                                                          "children": []
+                                                                                        },
+                                                                                        {
+                                                                                          "kind": "const",
+                                                                                          "value": -2.8415711242931927,
+                                                                                          "children": []
+                                                                                        }
+                                                                                      ]
+                                                                                    },
+                                                                                    {
+                                                                                      "kind": "func",
+                                                                                      "value": "cos",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "kind": "func",
+                                                                                          "value": "cos",
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "kind": "func",
+                                                                                              "value": "sub",
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "kind": "func",
+                                                                                                  "value": "min",
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "kind": "const",
+                                                                                                      "value": 2.4217456652343428,
+                                                                                                      "children": []
+                                                                                                    },
+                                                                                                    {
+                                                                                                      "kind": "var",
+                                                                                                      "value": "nd",
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                },
+                                                                                                {
+                                                                                                  "kind": "func",
+                                                                                                  "value": "max",
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "kind": "const",
+                                                                                                      "value": 0.5538666627424167,
+                                                                                                      "children": []
+                                                                                                    },
+                                                                                                    {
+                                                                                                      "kind": "var",
+                                                                                                      "value": "t",
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            },
+                                                            {
+                                                              "kind": "var",
+                                                              "value": "t",
+                                                              "children": []
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "cos",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "cos",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "func",
+                                                                  "value": "max",
+                                                                  "children": [
+                                                                    {
+                                                                      "kind": "var",
+                                                                      "value": "nd",
+                                                                      "children": []
+                                                                    },
+                                                                    {
+                                                                      "kind": "func",
+                                                                      "value": "mul",
+                                                                      "children": [
+                                                                        {
+                                                                          "kind": "func",
+                                                                          "value": "max",
+                                                                          "children": [
+                                                                            {
+                                                                              "kind": "var",
+                                                                              "value": "t",
+                                                                              "children": []
+                                                                            },
+                                                                            {
+                                                                              "kind": "const",
+                                                                              "value": -2.8415711242931927,
+                                                                              "children": []
+                                                                            }
+                                                                          ]
+                                                                        },
+                                                                        {
+                                                                          "kind": "func",
+                                                                          "value": "cos",
+                                                                          "children": [
+                                                                            {
+                                                                              "kind": "func",
+                                                                              "value": "cos",
+                                                                              "children": [
+                                                                                {
+                                                                                  "kind": "func",
+                                                                                  "value": "sqrt",
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "kind": "func",
+                                                                                      "value": "log",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "kind": "const",
+                                                                                          "value": -1.7566433565368025,
+                                                                                          "children": []
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "kind": "func",
+                                                  "value": "cos",
+                                                  "children": [
+                                                    {
+                                                      "kind": "func",
+                                                      "value": "cos",
+                                                      "children": [
+                                                        {
+                                                          "kind": "func",
+                                                          "value": "sqrt",
+                                                          "children": [
+                                                            {
+                                                              "kind": "func",
+                                                              "value": "log",
+                                                              "children": [
+                                                                {
+                                                                  "kind": "const",
+                                                                  "value": -1.7566433565368025,
+                                                                  "children": []
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "func",
+                          "value": "mul",
+                          "children": [
+                            {
+                              "kind": "var",
+                              "value": "t",
+                              "children": []
+                            },
+                            {
+                              "kind": "func",
+                              "value": "mul",
+                              "children": [
+                                {
+                                  "kind": "var",
+                                  "value": "sd",
+                                  "children": []
+                                },
+                                {
+                                  "kind": "func",
+                                  "value": "mul",
+                                  "children": [
+                                    {
+                                      "kind": "func",
+                                      "value": "max",
+                                      "children": [
+                                        {
+                                          "kind": "var",
+                                          "value": "t",
+                                          "children": []
+                                        },
+                                        {
+                                          "kind": "const",
+                                          "value": 0.5538666627424167,
+                                          "children": []
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "kind": "func",
+                                      "value": "cos",
+                                      "children": [
+                                        {
+                                          "kind": "func",
+                                          "value": "cos",
+                                          "children": [
+                                            {
+                                              "kind": "func",
+                                              "value": "sqrt",
+                                              "children": [
+                                                {
+                                                  "kind": "func",
+                                                  "value": "log",
+                                                  "children": [
+                                                    {
+                                                      "kind": "const",
+                                                      "value": -1.7566433565368025,
+                                                      "children": []
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "const",
+              "value": 2.5649451318993375,
+              "children": []
+            }
+          ]
+        },
+        "subsidy_tree": {
+          "kind": "func",
+          "value": "log",
+          "children": [
+            {
+              "kind": "func",
+              "value": "add",
+              "children": [
+                {
+                  "kind": "var",
+                  "value": "no",
+                  "children": []
+                },
+                {
+                  "kind": "func",
+                  "value": "sin",
+                  "children": [
+                    {
+                      "kind": "var",
+                      "value": "nd",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

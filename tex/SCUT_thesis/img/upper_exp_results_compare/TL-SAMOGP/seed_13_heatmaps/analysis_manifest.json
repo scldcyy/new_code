@@ -1,0 +1,120 @@
+{
+  "artifact_path": "upper_exp_results_compare/TL-SAMOGP/artifacts/seed_13_pareto.json",
+  "simulator_path": "generator/simulator_driver_nums=400_hex_scaling=0.017031373249357308_weekday.pkl",
+  "artifact_seed": 13,
+  "eval_episodes": 1,
+  "capture_interval": 10,
+  "morning_window": [
+    72,
+    120
+  ],
+  "selected_policy_indices": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "policies": [
+    {
+      "policy_id": "policy_00",
+      "policy_index": 0,
+      "policy_seed": 13001,
+      "simulator_path": "generator/simulator_driver_nums=400_hex_scaling=0.017031373249357308_weekday.pkl",
+      "morning_peak_step": 97,
+      "morning_peak_clock_time": "08:05",
+      "saved_fitness": [
+        66536.190333,
+        -1.028645,
+        -0.649287
+      ],
+      "retrained_fitness": [
+        10724.227999,
+        -1.974328,
+        -0.7584
+      ],
+      "rollout_profit": 989.2936974384951,
+      "rollout_completion_rate": 0.00911884230259502,
+      "rollout_avg_wait_time": 2.040638318961245,
+      "rollout_gini": 0.9391219057939075,
+      "surge_formula": "add(max(sd, sub(max(sd, sub(min(2.4217, nd), max(0.5539, t))), mul(max(t, -2.8416), mul(sd, mul(div(0.3041, tanh(cos(mul(sd, sqrt(t))))), sqrt(sin(sd))))))), 2.5649)",
+      "subsidy_formula": "log(no)",
+      "policy_dir": "upper_exp_results_compare/TL-SAMOGP/seed_13_heatmaps\\policy_00"
+    },
+    {
+      "policy_id": "policy_01",
+      "policy_index": 1,
+      "policy_seed": 13002,
+      "simulator_path": "generator/simulator_driver_nums=400_hex_scaling=0.017031373249357308_weekday.pkl",
+      "morning_peak_step": 97,
+      "morning_peak_clock_time": "08:05",
+      "saved_fitness": [
+        62750.978092,
+        -0.91129,
+        -0.587638
+      ],
+      "retrained_fitness": [
+        2690.610198,
+        -2.035782,
+        -0.859623
+      ],
+      "rollout_profit": 0.0,
+      "rollout_completion_rate": 0.0,
+      "rollout_avg_wait_time": 2.062444246208742,
+      "rollout_gini": 0.0,
+      "surge_formula": "add(max(sd, sub(max(sd, sub(min(2.4217, nd), max(t, -2.8416))), max(max(0.5539, mul(max(t, -2.8416), cos(cos(sqrt(log(-1.7566)))))), mul(mul(max(max(add(max(sd, sub(2.5649, max(max(0.5539, mul(max(t, -2.8416), div(0.3041, tanh(cos(nd))))), mul(t, mul(sd, sqrt(t)))))), 2.5649), -2.8416), -2.8416), cos(cos(sqrt(log(mul(mul(max(max(add(max(sd, sub(2.5649, max(max(0.5539, mul(max(t, -2.8416), cos(cos(max(0.5539, t))))), mul(t, mul(sd, sqrt(t)))))), 2.5649), -2.8416), -2.8416), cos(cos(sqrt(log(-1.7566))))), mul(sd, sqrt(t)))))))), mul(sd, sqrt(t)))))), 2.5649)",
+      "subsidy_formula": "sqrt(max(sqrt(add(no, max(log(add(nd, sin(nd))), no))), log(nd)))",
+      "policy_dir": "upper_exp_results_compare/TL-SAMOGP/seed_13_heatmaps\\policy_01"
+    },
+    {
+      "policy_id": "policy_02",
+      "policy_index": 2,
+      "policy_seed": 13003,
+      "simulator_path": "generator/simulator_driver_nums=400_hex_scaling=0.017031373249357308_weekday.pkl",
+      "morning_peak_step": 97,
+      "morning_peak_clock_time": "08:05",
+      "saved_fitness": [
+        67375.412178,
+        -1.068193,
+        -0.670036
+      ],
+      "retrained_fitness": [
+        9455.210552,
+        -1.941124,
+        -0.731627
+      ],
+      "rollout_profit": 0.0,
+      "rollout_completion_rate": 0.0,
+      "rollout_avg_wait_time": 2.0177420953513727,
+      "rollout_gini": 0.0,
+      "surge_formula": "add(max(sd, sub(2.5649, max(max(0.5539, mul(max(t, -2.8416), cos(cos(max(max(max(0.5539, mul(max(t, -2.8416), cos(cos(sqrt(log(-1.7566)))))), mul(mul(max(max(add(max(sqrt(log(-1.7566)), sub(2.5649, max(max(0.5539, mul(max(0.3041, -2.8416), div(0.3041, tanh(cos(nd))))), mul(t, mul(sd, sqrt(t)))))), 2.5649), -2.8416), -2.8416), cos(cos(sqrt(log(-1.7566))))), mul(sd, sqrt(t)))), mul(max(t, mul(max(max(0.5539, mul(max(t, -2.8416), cos(cos(max(nd, mul(max(-2.8416, -2.8416), cos(cos(sub(min(2.4217, nd), max(0.5539, t)))))))))), t), cos(cos(max(nd, mul(max(t, -2.8416), cos(cos(sqrt(log(-1.7566)))))))))), cos(cos(sqrt(log(-1.7566)))))))))), mul(t, mul(sd, sqrt(t)))))), 2.5649)",
+      "subsidy_formula": "log(no)",
+      "policy_dir": "upper_exp_results_compare/TL-SAMOGP/seed_13_heatmaps\\policy_02"
+    },
+    {
+      "policy_id": "policy_03",
+      "policy_index": 3,
+      "policy_seed": 13004,
+      "simulator_path": "generator/simulator_driver_nums=400_hex_scaling=0.017031373249357308_weekday.pkl",
+      "morning_peak_step": 97,
+      "morning_peak_clock_time": "08:05",
+      "saved_fitness": [
+        69403.050197,
+        -1.070175,
+        -0.652099
+      ],
+      "retrained_fitness": [
+        7918.234711,
+        -2.001982,
+        -0.789482
+      ],
+      "rollout_profit": 0.0,
+      "rollout_completion_rate": 0.0,
+      "rollout_avg_wait_time": 2.033105362275746,
+      "rollout_gini": 0.0,
+      "surge_formula": "add(max(sd, sub(2.5649, max(max(0.5539, mul(max(t, -2.8416), cos(cos(max(max(max(0.5539, mul(max(t, -2.8416), cos(cos(sqrt(log(-1.7566)))))), mul(mul(max(max(add(max(sqrt(log(-1.7566)), sub(2.5649, max(max(0.5539, mul(max(0.3041, -2.8416), div(0.3041, tanh(cos(nd))))), mul(t, mul(sd, sqrt(t)))))), 2.5649), -2.8416), -2.8416), cos(cos(sqrt(log(-1.7566))))), mul(sd, sqrt(t)))), mul(max(t, mul(max(max(0.5539, mul(max(t, -2.8416), cos(cos(max(nd, mul(max(-2.8416, -2.8416), cos(cos(sub(min(2.4217, nd), max(0.5539, t)))))))))), t), cos(cos(max(nd, mul(max(t, -2.8416), cos(cos(sqrt(log(-1.7566)))))))))), cos(cos(sqrt(log(-1.7566)))))))))), mul(t, mul(sd, mul(max(t, 0.5539), cos(cos(sqrt(log(-1.7566)))))))))), 2.5649)",
+      "subsidy_formula": "log(add(no, sin(nd)))",
+      "policy_dir": "upper_exp_results_compare/TL-SAMOGP/seed_13_heatmaps\\policy_03"
+    }
+  ],
+  "summary_csv": "policy_manifest_summary.csv"
+}

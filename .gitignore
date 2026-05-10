@@ -1,0 +1,49 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and temporary outputs
+*.log
+logs*/
+training_log.csv
+
+# Large local data files
+*.parquet
+*.pkl
+*.pickle
+*.csv.gz
+
+# Model checkpoints and binary artifacts
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.onnx
+
+# Archives
+*.rar
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+
+# Project experiment outputs
+upper_exp_results_compare/
+upper_exp_results_compare_test_full/
+upper_exp_results_compare_tuned/
+upper_exp_ablations/
+transfer_gate_diagnostics/
+logs_*/

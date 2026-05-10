@@ -1,0 +1,1726 @@
+{
+  "algorithm": "TL-SAMOGP",
+  "seed": 7,
+  "config": {
+    "simulator_path": "generator/simulator_driver_nums=400_hex_scaling=0.017031373249357308_weekday.pkl",
+    "results_root": "upper_exp_results",
+    "seeds": [
+      7,
+      13,
+      23
+    ],
+    "algorithms": [
+      "TL-SAMOGP",
+      "TL-SAMODE",
+      "Upper-PPO"
+    ],
+    "eval_episodes": 1,
+    "test_simulator_path": null,
+    "test_eval_episodes": null,
+    "test_results_root": null,
+    "test_max_policies": 0,
+    "test_only": false,
+    "ref_state_size": 50,
+    "max_workers": 2,
+    "transfer_similarity_threshold": 1.0,
+    "population": 40,
+    "generations": 40,
+    "real_eval_quota": 5,
+    "gp_crossover": 0.9,
+    "gp_mutation": 0.1,
+    "gp_tournament": 2,
+    "gp_max_depth": 4,
+    "disable_surrogate_gp": false,
+    "disable_transfer_gp": false,
+    "de_f": 0.7,
+    "de_cr": 0.9,
+    "disable_surrogate_de": false,
+    "disable_transfer_de": false,
+    "ppo_iterations": 12,
+    "ppo_episodes_per_iter": 4,
+    "ppo_horizon": 5,
+    "ppo_hidden_dim": 64,
+    "ppo_actor_lr": 0.0003,
+    "ppo_critic_lr": 0.001,
+    "ppo_gamma": 0.99,
+    "ppo_gae_lambda": 0.95,
+    "ppo_clip_eps": 0.2,
+    "ppo_entropy_coef": 0.01,
+    "ppo_value_coef": 0.5,
+    "ppo_epochs": 6,
+    "ppo_minibatch_size": 64,
+    "enable_transfer_rl": false,
+    "disable_preference_conditioned_ppo": false
+  },
+  "history": [
+    {
+      "generation": 1,
+      "archive_size": 45,
+      "pareto_size": 6,
+      "hypervolume": 0.7275390625,
+      "best_profit": 22728.540536682412,
+      "best_efficiency": -2.1155714144117357,
+      "best_fairness": -0.5910283916412282,
+      "real_evals": 45,
+      "mean_eval_time_sec": 20.2848342888898,
+      "cum_eval_time_sec": 912.817543000041
+    },
+    {
+      "generation": 2,
+      "archive_size": 50,
+      "pareto_size": 8,
+      "hypervolume": 0.767578125,
+      "best_profit": 24435.881007413813,
+      "best_efficiency": -2.1155714144117357,
+      "best_fairness": -0.5910283916412282,
+      "real_evals": 50,
+      "mean_eval_time_sec": 20.400317224001046,
+      "cum_eval_time_sec": 1020.0158612000523
+    },
+    {
+      "generation": 3,
+      "archive_size": 55,
+      "pareto_size": 8,
+      "hypervolume": 0.759765625,
+      "best_profit": 24435.881007413813,
+      "best_efficiency": -2.1155714144117357,
+      "best_fairness": -0.5910283916412282,
+      "real_evals": 55,
+      "mean_eval_time_sec": 20.357201414546843,
+      "cum_eval_time_sec": 1119.6460778000765
+    },
+    {
+      "generation": 4,
+      "archive_size": 60,
+      "pareto_size": 3,
+      "hypervolume": 0.888671875,
+      "best_profit": 27006.778100011656,
+      "best_efficiency": -2.072752502725741,
+      "best_fairness": -0.5910283916412282,
+      "real_evals": 60,
+      "mean_eval_time_sec": 20.463400953334833,
+      "cum_eval_time_sec": 1227.80405720009
+    },
+    {
+      "generation": 5,
+      "archive_size": 65,
+      "pareto_size": 5,
+      "hypervolume": 0.86328125,
+      "best_profit": 27696.311041912566,
+      "best_efficiency": -2.0124888492417483,
+      "best_fairness": -0.5910283916412282,
+      "real_evals": 65,
+      "mean_eval_time_sec": 20.435539124617712,
+      "cum_eval_time_sec": 1328.3100431001512
+    },
+    {
+      "generation": 6,
+      "archive_size": 70,
+      "pareto_size": 6,
+      "hypervolume": 0.908203125,
+      "best_profit": 27696.311041912566,
+      "best_efficiency": -1.9553969669937556,
+      "best_fairness": -0.5910283916412282,
+      "real_evals": 70,
+      "mean_eval_time_sec": 20.302671652860173,
+      "cum_eval_time_sec": 1421.1870157002122
+    },
+    {
+      "generation": 7,
+      "archive_size": 75,
+      "pareto_size": 4,
+      "hypervolume": 0.8857421875,
+      "best_profit": 27800.015836885425,
+      "best_efficiency": -1.9553969669937556,
+      "best_fairness": -0.5861939595758119,
+      "real_evals": 75,
+      "mean_eval_time_sec": 20.24677075200326,
+      "cum_eval_time_sec": 1518.5078064002446
+    },
+    {
+      "generation": 8,
+      "archive_size": 80,
+      "pareto_size": 4,
+      "hypervolume": 0.8828125,
+      "best_profit": 30521.11135262409,
+      "best_efficiency": -1.8920606601248884,
+      "best_fairness": -0.5861939595758119,
+      "real_evals": 80,
+      "mean_eval_time_sec": 20.168375248753726,
+      "cum_eval_time_sec": 1613.4700199002982
+    },
+    {
+      "generation": 9,
+      "archive_size": 85,
+      "pareto_size": 5,
+      "hypervolume": 0.8623046875,
+      "best_profit": 30521.11135262409,
+      "best_efficiency": -1.83962731687977,
+      "best_fairness": -0.5861939595758119,
+      "real_evals": 85,
+      "mean_eval_time_sec": 20.196176212944557,
+      "cum_eval_time_sec": 1716.6749781002873
+    },
+    {
+      "generation": 10,
+      "archive_size": 90,
+      "pareto_size": 4,
+      "hypervolume": 0.7607421875,
+      "best_profit": 31417.66780062754,
+      "best_efficiency": -1.8063237189017742,
+      "best_fairness": -0.5403929113740726,
+      "real_evals": 90,
+      "mean_eval_time_sec": 20.261509883336515,
+      "cum_eval_time_sec": 1823.5358895002864
+    },
+    {
+      "generation": 11,
+      "archive_size": 95,
+      "pareto_size": 5,
+      "hypervolume": 0.7373046875,
+      "best_profit": 31417.66780062754,
+      "best_efficiency": -1.8063237189017742,
+      "best_fairness": -0.5403929113740726,
+      "real_evals": 95,
+      "mean_eval_time_sec": 20.32800864526622,
+      "cum_eval_time_sec": 1931.160821300291
+    },
+    {
+      "generation": 12,
+      "archive_size": 100,
+      "pareto_size": 5,
+      "hypervolume": 0.7666015625,
+      "best_profit": 31417.66780062754,
+      "best_efficiency": -1.8063237189017742,
+      "best_fairness": -0.5403929113740726,
+      "real_evals": 100,
+      "mean_eval_time_sec": 20.437188135002508,
+      "cum_eval_time_sec": 2043.7188135002507
+    },
+    {
+      "generation": 13,
+      "archive_size": 105,
+      "pareto_size": 7,
+      "hypervolume": 0.76171875,
+      "best_profit": 31483.209480836496,
+      "best_efficiency": -1.8063237189017742,
+      "best_fairness": -0.5403929113740726,
+      "real_evals": 105,
+      "mean_eval_time_sec": 20.428974708573826,
+      "cum_eval_time_sec": 2145.0423444002517
+    },
+    {
+      "generation": 14,
+      "archive_size": 110,
+      "pareto_size": 6,
+      "hypervolume": 0.7763671875,
+      "best_profit": 32004.92684766075,
+      "best_efficiency": -1.719694717018535,
+      "best_fairness": -0.5353712187551531,
+      "real_evals": 110,
+      "mean_eval_time_sec": 20.512947379093383,
+      "cum_eval_time_sec": 2256.4242117002723
+    },
+    {
+      "generation": 15,
+      "archive_size": 115,
+      "pareto_size": 7,
+      "hypervolume": 0.7919921875,
+      "best_profit": 32004.92684766075,
+      "best_efficiency": -1.719694717018535,
+      "best_fairness": -0.5353712187551531,
+      "real_evals": 115,
+      "mean_eval_time_sec": 20.586235953045442,
+      "cum_eval_time_sec": 2367.417134600226
+    },
+    {
+      "generation": 16,
+      "archive_size": 120,
+      "pareto_size": 4,
+      "hypervolume": 0.708984375,
+      "best_profit": 32004.92684766075,
+      "best_efficiency": -1.5144216473386858,
+      "best_fairness": -0.5102271345645737,
+      "real_evals": 120,
+      "mean_eval_time_sec": 20.722885389168127,
+      "cum_eval_time_sec": 2486.746246700175
+    },
+    {
+      "generation": 17,
+      "archive_size": 125,
+      "pareto_size": 5,
+      "hypervolume": 0.724609375,
+      "best_profit": 32004.92684766075,
+      "best_efficiency": -1.5094657547824364,
+      "best_fairness": -0.5102271345645737,
+      "real_evals": 125,
+      "mean_eval_time_sec": 20.850722988001536,
+      "cum_eval_time_sec": 2606.340373500192
+    },
+    {
+      "generation": 18,
+      "archive_size": 130,
+      "pareto_size": 5,
+      "hypervolume": 0.67578125,
+      "best_profit": 32004.92684766075,
+      "best_efficiency": -1.3534542571117059,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 130,
+      "mean_eval_time_sec": 20.985325254616775,
+      "cum_eval_time_sec": 2728.092283100181
+    },
+    {
+      "generation": 19,
+      "archive_size": 135,
+      "pareto_size": 6,
+      "hypervolume": 0.673828125,
+      "best_profit": 32004.92684766075,
+      "best_efficiency": -1.3534542571117059,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 135,
+      "mean_eval_time_sec": 21.0351254600014,
+      "cum_eval_time_sec": 2839.741937100189
+    },
+    {
+      "generation": 20,
+      "archive_size": 140,
+      "pareto_size": 6,
+      "hypervolume": 0.669921875,
+      "best_profit": 32004.92684766075,
+      "best_efficiency": -1.3534542571117059,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 140,
+      "mean_eval_time_sec": 21.128741383572507,
+      "cum_eval_time_sec": 2958.023793700151
+    },
+    {
+      "generation": 21,
+      "archive_size": 145,
+      "pareto_size": 6,
+      "hypervolume": 0.6904296875,
+      "best_profit": 32004.92684766075,
+      "best_efficiency": -1.3534542571117059,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 145,
+      "mean_eval_time_sec": 21.21089304069033,
+      "cum_eval_time_sec": 3075.579490900098
+    },
+    {
+      "generation": 22,
+      "archive_size": 150,
+      "pareto_size": 7,
+      "hypervolume": 0.7099609375,
+      "best_profit": 32004.92684766075,
+      "best_efficiency": -1.3534542571117059,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 150,
+      "mean_eval_time_sec": 21.245136312001076,
+      "cum_eval_time_sec": 3186.770446800161
+    },
+    {
+      "generation": 23,
+      "archive_size": 155,
+      "pareto_size": 10,
+      "hypervolume": 0.6982421875,
+      "best_profit": 32004.92684766075,
+      "best_efficiency": -1.3534542571117059,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 155,
+      "mean_eval_time_sec": 21.31995015677568,
+      "cum_eval_time_sec": 3304.59227430023
+    },
+    {
+      "generation": 24,
+      "archive_size": 160,
+      "pareto_size": 11,
+      "hypervolume": 0.7080078125,
+      "best_profit": 32004.92684766075,
+      "best_efficiency": -1.3080582812964614,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 160,
+      "mean_eval_time_sec": 21.408287469376592,
+      "cum_eval_time_sec": 3425.3259951002547
+    },
+    {
+      "generation": 25,
+      "archive_size": 165,
+      "pareto_size": 12,
+      "hypervolume": 0.712890625,
+      "best_profit": 32004.92684766075,
+      "best_efficiency": -1.3080582812964614,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 165,
+      "mean_eval_time_sec": 21.459615490910824,
+      "cum_eval_time_sec": 3540.836556000286
+    },
+    {
+      "generation": 26,
+      "archive_size": 170,
+      "pareto_size": 10,
+      "hypervolume": 0.7353515625,
+      "best_profit": 32004.92684766075,
+      "best_efficiency": -1.3080582812964614,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 170,
+      "mean_eval_time_sec": 21.49690691941308,
+      "cum_eval_time_sec": 3654.474176300224
+    },
+    {
+      "generation": 27,
+      "archive_size": 175,
+      "pareto_size": 12,
+      "hypervolume": 0.7265625,
+      "best_profit": 32028.372580457202,
+      "best_efficiency": -1.3080582812964614,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 175,
+      "mean_eval_time_sec": 21.514344731429592,
+      "cum_eval_time_sec": 3765.0103280001786
+    },
+    {
+      "generation": 28,
+      "archive_size": 180,
+      "pareto_size": 13,
+      "hypervolume": 0.7138671875,
+      "best_profit": 32028.372580457202,
+      "best_efficiency": -1.3080582812964614,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 180,
+      "mean_eval_time_sec": 21.566059071111763,
+      "cum_eval_time_sec": 3881.8906328001176
+    },
+    {
+      "generation": 29,
+      "archive_size": 185,
+      "pareto_size": 14,
+      "hypervolume": 0.72265625,
+      "best_profit": 32028.372580457202,
+      "best_efficiency": -1.2311428288234711,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 185,
+      "mean_eval_time_sec": 21.61808516270311,
+      "cum_eval_time_sec": 3999.3457551000756
+    },
+    {
+      "generation": 30,
+      "archive_size": 190,
+      "pareto_size": 16,
+      "hypervolume": 0.689453125,
+      "best_profit": 37011.36249013188,
+      "best_efficiency": -1.2311428288234711,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 190,
+      "mean_eval_time_sec": 21.60425960684293,
+      "cum_eval_time_sec": 4104.809325300157
+    },
+    {
+      "generation": 31,
+      "archive_size": 195,
+      "pareto_size": 17,
+      "hypervolume": 0.673828125,
+      "best_profit": 37011.36249013188,
+      "best_efficiency": -1.2311428288234711,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 195,
+      "mean_eval_time_sec": 21.60163348000079,
+      "cum_eval_time_sec": 4212.3185286001535
+    },
+    {
+      "generation": 32,
+      "archive_size": 200,
+      "pareto_size": 17,
+      "hypervolume": 0.6923828125,
+      "best_profit": 37011.36249013188,
+      "best_efficiency": -1.2311428288234711,
+      "best_fairness": -0.5093571187020098,
+      "real_evals": 200,
+      "mean_eval_time_sec": 21.64925322700088,
+      "cum_eval_time_sec": 4329.850645400176
+    },
+    {
+      "generation": 33,
+      "archive_size": 205,
+      "pareto_size": 7,
+      "hypervolume": 0.7333984375,
+      "best_profit": 37011.36249013188,
+      "best_efficiency": -1.2311428288234711,
+      "best_fairness": -0.5089848232173533,
+      "real_evals": 205,
+      "mean_eval_time_sec": 21.64311670146417,
+      "cum_eval_time_sec": 4436.838923800155
+    },
+    {
+      "generation": 34,
+      "archive_size": 210,
+      "pareto_size": 7,
+      "hypervolume": 0.646484375,
+      "best_profit": 48002.92799099422,
+      "best_efficiency": -1.2311428288234711,
+      "best_fairness": -0.5089848232173533,
+      "real_evals": 210,
+      "mean_eval_time_sec": 21.658547143809987,
+      "cum_eval_time_sec": 4548.294900200097
+    },
+    {
+      "generation": 35,
+      "archive_size": 215,
+      "pareto_size": 7,
+      "hypervolume": 0.6806640625,
+      "best_profit": 48002.92799099422,
+      "best_efficiency": -1.2311428288234711,
+      "best_fairness": -0.5089848232173533,
+      "real_evals": 215,
+      "mean_eval_time_sec": 21.666453244651635,
+      "cum_eval_time_sec": 4658.287447600102
+    },
+    {
+      "generation": 36,
+      "archive_size": 220,
+      "pareto_size": 7,
+      "hypervolume": 0.705078125,
+      "best_profit": 48002.92799099422,
+      "best_efficiency": -1.1896124492021014,
+      "best_fairness": -0.5089848232173533,
+      "real_evals": 220,
+      "mean_eval_time_sec": 21.701052272272964,
+      "cum_eval_time_sec": 4774.231499900052
+    },
+    {
+      "generation": 37,
+      "archive_size": 225,
+      "pareto_size": 7,
+      "hypervolume": 0.7021484375,
+      "best_profit": 48002.92799099422,
+      "best_efficiency": -1.1896124492021014,
+      "best_fairness": -0.5089848232173533,
+      "real_evals": 225,
+      "mean_eval_time_sec": 21.672106920445028,
+      "cum_eval_time_sec": 4876.224057100131
+    },
+    {
+      "generation": 38,
+      "archive_size": 230,
+      "pareto_size": 9,
+      "hypervolume": 0.666015625,
+      "best_profit": 50707.048887160156,
+      "best_efficiency": -1.1896124492021014,
+      "best_fairness": -0.5089848232173533,
+      "real_evals": 230,
+      "mean_eval_time_sec": 21.615285693913567,
+      "cum_eval_time_sec": 4971.51570960012
+    },
+    {
+      "generation": 39,
+      "archive_size": 235,
+      "pareto_size": 10,
+      "hypervolume": 0.68359375,
+      "best_profit": 50707.048887160156,
+      "best_efficiency": -1.1896124492021014,
+      "best_fairness": -0.5067496865957415,
+      "real_evals": 235,
+      "mean_eval_time_sec": 21.604768333191725,
+      "cum_eval_time_sec": 5077.120558300056
+    },
+    {
+      "generation": 40,
+      "archive_size": 240,
+      "pareto_size": 8,
+      "hypervolume": 0.6513671875,
+      "best_profit": 50707.048887160156,
+      "best_efficiency": -1.1896124492021014,
+      "best_fairness": -0.5067496865957415,
+      "real_evals": 240,
+      "mean_eval_time_sec": 21.595411562917192,
+      "cum_eval_time_sec": 5182.898775100126
+    }
+  ],
+  "summary": {
+    "hypervolume": 0.6845703125,
+    "pareto_size": 8,
+    "best_profit": 50707.048887160156,
+    "best_efficiency": -1.1896124492021014,
+    "best_fairness": -0.5067496865957415,
+    "real_evals": 240,
+    "mean_eval_time_sec": 21.595411562917192,
+    "cum_eval_time_sec": 5182.898775100126
+  },
+  "pareto": [
+    {
+      "fitness": [
+        48002.927991,
+        -1.482109,
+        -0.637879
+      ],
+      "formulas": {
+        "surge": "max(cos(sub(cos(sd), no)), sub(tanh(2.4628), -2.2014))",
+        "subsidy": "sin(min(min(min(-1.3874, -1.3874), sin(no)), sd))"
+      },
+      "representation": {
+        "type": "gp_tree",
+        "surge_tree": {
+          "kind": "func",
+          "value": "max",
+          "children": [
+            {
+              "kind": "func",
+              "value": "cos",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "sub",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "cos",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "sd",
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "var",
+                      "value": "no",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "func",
+              "value": "sub",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "tanh",
+                  "children": [
+                    {
+                      "kind": "const",
+                      "value": 2.4627999670965917,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "const",
+                  "value": -2.2014408124780713,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "subsidy_tree": {
+          "kind": "func",
+          "value": "sin",
+          "children": [
+            {
+              "kind": "func",
+              "value": "min",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "min",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "min",
+                      "children": [
+                        {
+                          "kind": "const",
+                          "value": -1.3873634052645119,
+                          "children": []
+                        },
+                        {
+                          "kind": "const",
+                          "value": -1.3873634052645119,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "func",
+                      "value": "sin",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "no",
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "var",
+                  "value": "sd",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fitness": [
+        13823.140426,
+        -1.299435,
+        -0.512874
+      ],
+      "formulas": {
+        "surge": "tanh(sub(t, div(sd, sub(t, cos(cos(t))))))",
+        "subsidy": "sub(sin(no), sin(min(-2.4215, no)))"
+      },
+      "representation": {
+        "type": "gp_tree",
+        "surge_tree": {
+          "kind": "func",
+          "value": "tanh",
+          "children": [
+            {
+              "kind": "func",
+              "value": "sub",
+              "children": [
+                {
+                  "kind": "var",
+                  "value": "t",
+                  "children": []
+                },
+                {
+                  "kind": "func",
+                  "value": "div",
+                  "children": [
+                    {
+                      "kind": "var",
+                      "value": "sd",
+                      "children": []
+                    },
+                    {
+                      "kind": "func",
+                      "value": "sub",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "t",
+                          "children": []
+                        },
+                        {
+                          "kind": "func",
+                          "value": "cos",
+                          "children": [
+                            {
+                              "kind": "func",
+                              "value": "cos",
+                              "children": [
+                                {
+                                  "kind": "var",
+                                  "value": "t",
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "subsidy_tree": {
+          "kind": "func",
+          "value": "sub",
+          "children": [
+            {
+              "kind": "func",
+              "value": "sin",
+              "children": [
+                {
+                  "kind": "var",
+                  "value": "no",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "func",
+              "value": "sin",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "min",
+                  "children": [
+                    {
+                      "kind": "const",
+                      "value": -2.421464528692055,
+                      "children": []
+                    },
+                    {
+                      "kind": "var",
+                      "value": "no",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fitness": [
+        39594.169718,
+        -1.549708,
+        -0.614312
+      ],
+      "formulas": {
+        "surge": "max(max(max(t, 2.0149), 2.4628), tanh(tanh(log(sd))))",
+        "subsidy": "sin(div(div(tanh(div(sin(sin(-1.3874)), sub(sin(no), div(sin(no), tanh(1.8900))))), sin(-1.3874)), tanh(no)))"
+      },
+      "representation": {
+        "type": "gp_tree",
+        "surge_tree": {
+          "kind": "func",
+          "value": "max",
+          "children": [
+            {
+              "kind": "func",
+              "value": "max",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "max",
+                  "children": [
+                    {
+                      "kind": "var",
+                      "value": "t",
+                      "children": []
+                    },
+                    {
+                      "kind": "const",
+                      "value": 2.0149271987998265,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "const",
+                  "value": 2.4627999670965917,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "func",
+              "value": "tanh",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "tanh",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "log",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "sd",
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "subsidy_tree": {
+          "kind": "func",
+          "value": "sin",
+          "children": [
+            {
+              "kind": "func",
+              "value": "div",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "div",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "tanh",
+                      "children": [
+                        {
+                          "kind": "func",
+                          "value": "div",
+                          "children": [
+                            {
+                              "kind": "func",
+                              "value": "sin",
+                              "children": [
+                                {
+                                  "kind": "func",
+                                  "value": "sin",
+                                  "children": [
+                                    {
+                                      "kind": "const",
+                                      "value": -1.3873634052645119,
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "func",
+                              "value": "sub",
+                              "children": [
+                                {
+                                  "kind": "func",
+                                  "value": "sin",
+                                  "children": [
+                                    {
+                                      "kind": "var",
+                                      "value": "no",
+                                      "children": []
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "func",
+                                  "value": "div",
+                                  "children": [
+                                    {
+                                      "kind": "func",
+                                      "value": "sin",
+                                      "children": [
+                                        {
+                                          "kind": "var",
+                                          "value": "no",
+                                          "children": []
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "kind": "func",
+                                      "value": "tanh",
+                                      "children": [
+                                        {
+                                          "kind": "const",
+                                          "value": 1.8899849955773709,
+                                          "children": []
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "func",
+                      "value": "sin",
+                      "children": [
+                        {
+                          "kind": "const",
+                          "value": -1.3873634052645119,
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "func",
+                  "value": "tanh",
+                  "children": [
+                    {
+                      "kind": "var",
+                      "value": "no",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fitness": [
+        9690.629633,
+        -1.189612,
+        -0.550408
+      ],
+      "formulas": {
+        "surge": "log(sd)",
+        "subsidy": "sub(sin(no), sin(min(div(tanh(div(sin(-2.4215), sin(sin(min(div(tanh(-1.3874), sin(-1.3874)), -2.4215))))), -2.4215), -1.3874)))"
+      },
+      "representation": {
+        "type": "gp_tree",
+        "surge_tree": {
+          "kind": "func",
+          "value": "log",
+          "children": [
+            {
+              "kind": "var",
+              "value": "sd",
+              "children": []
+            }
+          ]
+        },
+        "subsidy_tree": {
+          "kind": "func",
+          "value": "sub",
+          "children": [
+            {
+              "kind": "func",
+              "value": "sin",
+              "children": [
+                {
+                  "kind": "var",
+                  "value": "no",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "func",
+              "value": "sin",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "min",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "div",
+                      "children": [
+                        {
+                          "kind": "func",
+                          "value": "tanh",
+                          "children": [
+                            {
+                              "kind": "func",
+                              "value": "div",
+                              "children": [
+                                {
+                                  "kind": "func",
+                                  "value": "sin",
+                                  "children": [
+                                    {
+                                      "kind": "const",
+                                      "value": -2.421464528692055,
+                                      "children": []
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "func",
+                                  "value": "sin",
+                                  "children": [
+                                    {
+                                      "kind": "func",
+                                      "value": "sin",
+                                      "children": [
+                                        {
+                                          "kind": "func",
+                                          "value": "min",
+                                          "children": [
+                                            {
+                                              "kind": "func",
+                                              "value": "div",
+                                              "children": [
+                                                {
+                                                  "kind": "func",
+                                                  "value": "tanh",
+                                                  "children": [
+                                                    {
+                                                      "kind": "const",
+                                                      "value": -1.3873634052645119,
+                                                      "children": []
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "kind": "func",
+                                                  "value": "sin",
+                                                  "children": [
+                                                    {
+                                                      "kind": "const",
+                                                      "value": -1.3873634052645119,
+                                                      "children": []
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "kind": "const",
+                                              "value": -2.421464528692055,
+                                              "children": []
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "const",
+                          "value": -2.421464528692055,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "const",
+                      "value": -1.3873634052645119,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fitness": [
+        49462.789419,
+        -1.491228,
+        -0.645468
+      ],
+      "formulas": {
+        "surge": "max(cos(sub(cos(sd), no)), sub(tanh(2.4628), -2.2014))",
+        "subsidy": "sin(min(min(min(-1.3874, -1.3874), sin(no)), no))"
+      },
+      "representation": {
+        "type": "gp_tree",
+        "surge_tree": {
+          "kind": "func",
+          "value": "max",
+          "children": [
+            {
+              "kind": "func",
+              "value": "cos",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "sub",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "cos",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "sd",
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "var",
+                      "value": "no",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "func",
+              "value": "sub",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "tanh",
+                  "children": [
+                    {
+                      "kind": "const",
+                      "value": 2.4627999670965917,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "const",
+                  "value": -2.2014408124780713,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "subsidy_tree": {
+          "kind": "func",
+          "value": "sin",
+          "children": [
+            {
+              "kind": "func",
+              "value": "min",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "min",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "min",
+                      "children": [
+                        {
+                          "kind": "const",
+                          "value": -1.3873634052645119,
+                          "children": []
+                        },
+                        {
+                          "kind": "const",
+                          "value": -1.3873634052645119,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "func",
+                      "value": "sin",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "no",
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "var",
+                  "value": "no",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fitness": [
+        50707.048887,
+        -1.457627,
+        -0.645958
+      ],
+      "formulas": {
+        "surge": "max(cos(sub(cos(sd), no)), sub(tanh(2.4628), -2.2014))",
+        "subsidy": "sin(sin(min(add(nd, tanh(no)), -1.3874)))"
+      },
+      "representation": {
+        "type": "gp_tree",
+        "surge_tree": {
+          "kind": "func",
+          "value": "max",
+          "children": [
+            {
+              "kind": "func",
+              "value": "cos",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "sub",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "cos",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "sd",
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "var",
+                      "value": "no",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "func",
+              "value": "sub",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "tanh",
+                  "children": [
+                    {
+                      "kind": "const",
+                      "value": 2.4627999670965917,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "const",
+                  "value": -2.2014408124780713,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "subsidy_tree": {
+          "kind": "func",
+          "value": "sin",
+          "children": [
+            {
+              "kind": "func",
+              "value": "sin",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "min",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "add",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "nd",
+                          "children": []
+                        },
+                        {
+                          "kind": "func",
+                          "value": "tanh",
+                          "children": [
+                            {
+                              "kind": "var",
+                              "value": "no",
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "const",
+                      "value": -1.3873634052645119,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fitness": [
+        21162.939532,
+        -1.387353,
+        -0.50675
+      ],
+      "formulas": {
+        "surge": "tanh(sub(log(sd), div(log(sd), sub(t, cos(t)))))",
+        "subsidy": "min(div(tanh(div(sin(-2.4215), sin(sin(min(div(tanh(-1.3874), sin(-1.3874)), -1.3874))))), -2.4215), sqrt(-1.3874))"
+      },
+      "representation": {
+        "type": "gp_tree",
+        "surge_tree": {
+          "kind": "func",
+          "value": "tanh",
+          "children": [
+            {
+              "kind": "func",
+              "value": "sub",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "log",
+                  "children": [
+                    {
+                      "kind": "var",
+                      "value": "sd",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "func",
+                  "value": "div",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "log",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "sd",
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "func",
+                      "value": "sub",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "t",
+                          "children": []
+                        },
+                        {
+                          "kind": "func",
+                          "value": "cos",
+                          "children": [
+                            {
+                              "kind": "var",
+                              "value": "t",
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "subsidy_tree": {
+          "kind": "func",
+          "value": "min",
+          "children": [
+            {
+              "kind": "func",
+              "value": "div",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "tanh",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "div",
+                      "children": [
+                        {
+                          "kind": "func",
+                          "value": "sin",
+                          "children": [
+                            {
+                              "kind": "const",
+                              "value": -2.421464528692055,
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "func",
+                          "value": "sin",
+                          "children": [
+                            {
+                              "kind": "func",
+                              "value": "sin",
+                              "children": [
+                                {
+                                  "kind": "func",
+                                  "value": "min",
+                                  "children": [
+                                    {
+                                      "kind": "func",
+                                      "value": "div",
+                                      "children": [
+                                        {
+                                          "kind": "func",
+                                          "value": "tanh",
+                                          "children": [
+                                            {
+                                              "kind": "const",
+                                              "value": -1.3873634052645119,
+                                              "children": []
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "kind": "func",
+                                          "value": "sin",
+                                          "children": [
+                                            {
+                                              "kind": "const",
+                                              "value": -1.3873634052645119,
+                                              "children": []
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "kind": "const",
+                                      "value": -1.3873634052645119,
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "const",
+                  "value": -2.421464528692055,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "func",
+              "value": "sqrt",
+              "children": [
+                {
+                  "kind": "const",
+                  "value": -1.3873634052645119,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fitness": [
+        33313.870488,
+        -1.643176,
+        -0.595174
+      ],
+      "formulas": {
+        "surge": "max(max(max(-2.2014, 2.0149), sin(mul(t, log(sd)))), sub(log(-1.4067), div(max(-1.2908, nd), tanh(max(max(max(-1.2908, nd), 2.4628), sub(log(-1.4067), 2.4628))))))",
+        "subsidy": "sin(sin(min(sin(no), -1.3874)))"
+      },
+      "representation": {
+        "type": "gp_tree",
+        "surge_tree": {
+          "kind": "func",
+          "value": "max",
+          "children": [
+            {
+              "kind": "func",
+              "value": "max",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "max",
+                  "children": [
+                    {
+                      "kind": "const",
+                      "value": -2.2014408124780713,
+                      "children": []
+                    },
+                    {
+                      "kind": "const",
+                      "value": 2.0149271987998265,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "func",
+                  "value": "sin",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "mul",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "t",
+                          "children": []
+                        },
+                        {
+                          "kind": "func",
+                          "value": "log",
+                          "children": [
+                            {
+                              "kind": "var",
+                              "value": "sd",
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "func",
+              "value": "sub",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "log",
+                  "children": [
+                    {
+                      "kind": "const",
+                      "value": -1.4066506668276064,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "func",
+                  "value": "div",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "max",
+                      "children": [
+                        {
+                          "kind": "const",
+                          "value": -1.2908350145461955,
+                          "children": []
+                        },
+                        {
+                          "kind": "var",
+                          "value": "nd",
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "func",
+                      "value": "tanh",
+                      "children": [
+                        {
+                          "kind": "func",
+                          "value": "max",
+                          "children": [
+                            {
+                              "kind": "func",
+                              "value": "max",
+                              "children": [
+                                {
+                                  "kind": "func",
+                                  "value": "max",
+                                  "children": [
+                                    {
+                                      "kind": "const",
+                                      "value": -1.2908350145461955,
+                                      "children": []
+                                    },
+                                    {
+                                      "kind": "var",
+                                      "value": "nd",
+                                      "children": []
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "const",
+                                  "value": 2.4627999670965917,
+                                  "children": []
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "func",
+                              "value": "sub",
+                              "children": [
+                                {
+                                  "kind": "func",
+                                  "value": "log",
+                                  "children": [
+                                    {
+                                      "kind": "const",
+                                      "value": -1.4066506668276064,
+                                      "children": []
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "const",
+                                  "value": 2.4627999670965917,
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "subsidy_tree": {
+          "kind": "func",
+          "value": "sin",
+          "children": [
+            {
+              "kind": "func",
+              "value": "sin",
+              "children": [
+                {
+                  "kind": "func",
+                  "value": "min",
+                  "children": [
+                    {
+                      "kind": "func",
+                      "value": "sin",
+                      "children": [
+                        {
+                          "kind": "var",
+                          "value": "no",
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "const",
+                      "value": -1.3873634052645119,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "artifacts": {
+    "pareto_artifact": "artifacts\\seed_7_pareto.json"
+  }
+}

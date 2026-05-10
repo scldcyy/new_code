@@ -1,0 +1,265 @@
+{
+  "algorithm": "TL-SAMODE",
+  "seed": 13,
+  "config": {
+    "simulator_path": "generator/simulator_driver_nums=400_hex_scaling=0.017031373249357308_weekday.pkl",
+    "results_root": "upper_exp_results",
+    "seeds": [
+      7,
+      13,
+      23
+    ],
+    "algorithms": [
+      "TL-SAMOGP",
+      "TL-SAMODE",
+      "Upper-PPO"
+    ],
+    "eval_episodes": 1,
+    "test_simulator_path": null,
+    "test_eval_episodes": null,
+    "test_results_root": null,
+    "test_max_policies": 0,
+    "test_only": false,
+    "ref_state_size": 50,
+    "max_workers": 2,
+    "transfer_similarity_threshold": 1.0,
+    "population": 40,
+    "generations": 40,
+    "real_eval_quota": 5,
+    "gp_crossover": 0.9,
+    "gp_mutation": 0.1,
+    "gp_tournament": 2,
+    "gp_max_depth": 4,
+    "disable_surrogate_gp": false,
+    "disable_transfer_gp": false,
+    "de_f": 0.7,
+    "de_cr": 0.9,
+    "disable_surrogate_de": false,
+    "disable_transfer_de": false,
+    "ppo_iterations": 12,
+    "ppo_episodes_per_iter": 4,
+    "ppo_horizon": 5,
+    "ppo_hidden_dim": 64,
+    "ppo_actor_lr": 0.0003,
+    "ppo_critic_lr": 0.001,
+    "ppo_gamma": 0.99,
+    "ppo_gae_lambda": 0.95,
+    "ppo_clip_eps": 0.2,
+    "ppo_entropy_coef": 0.01,
+    "ppo_value_coef": 0.5,
+    "ppo_epochs": 6,
+    "ppo_minibatch_size": 64,
+    "enable_transfer_rl": false,
+    "disable_preference_conditioned_ppo": false
+  },
+  "policies": [
+    {
+      "fitness": [
+        10022.259264,
+        -1.952919,
+        -0.74758
+      ],
+      "formulas": {
+        "surge": "0.3848 + -2.2850*sin(-0.8860*t + 3.1737*sd) + 3.0000*sd",
+        "subsidy": "2.5914 + -4.0000*sin(3.9313*t + -5.5301*sd) + -4.0000*max(sd-1,0)"
+      },
+      "representation": {
+        "type": "param_vector",
+        "params": [
+          0.3848182505,
+          -2.2849786748,
+          -0.885958562,
+          3.1736642217,
+          3.0,
+          2.5913628493,
+          -4.0,
+          3.9312827725,
+          -5.530128825,
+          -4.0
+        ]
+      }
+    },
+    {
+      "fitness": [
+        13932.079661,
+        -1.898702,
+        -0.750994
+      ],
+      "formulas": {
+        "surge": "2.6803 + -2.3653*sin(4.6552*t + 2.9114*sd) + 3.0000*sd",
+        "subsidy": "0.0000 + -0.9386*sin(1.1877*t + 1.3141*sd) + -3.2804*max(sd-1,0)"
+      },
+      "representation": {
+        "type": "param_vector",
+        "params": [
+          2.6803149869,
+          -2.3653094051,
+          4.6551548032,
+          2.911392022,
+          3.0,
+          0.0,
+          -0.9386152526,
+          1.1877318284,
+          1.3140537445,
+          -3.2803674074
+        ]
+      }
+    },
+    {
+      "fitness": [
+        5816.268158,
+        -3.100902,
+        -0.716646
+      ],
+      "formulas": {
+        "surge": "0.8971 + -1.1421*sin(0.6918*t + 6.0000*sd) + -0.6228*sd",
+        "subsidy": "0.0000 + -4.0000*sin(4.6484*t + -0.1371*sd) + -4.0000*max(sd-1,0)"
+      },
+      "representation": {
+        "type": "param_vector",
+        "params": [
+          0.8970681907,
+          -1.1420589728,
+          0.6918446946,
+          6.0,
+          -0.622757409,
+          0.0,
+          -4.0,
+          4.6484426517,
+          -0.1370844497,
+          -4.0
+        ]
+      }
+    },
+    {
+      "fitness": [
+        9439.130615,
+        -1.938448,
+        -0.743849
+      ],
+      "formulas": {
+        "surge": "3.0000 + 3.0000*sin(-2.4094*t + -6.0000*sd) + 3.0000*sd",
+        "subsidy": "0.0000 + 4.0000*sin(-2.2379*t + 6.0000*sd) + 6.1246*max(sd-1,0)"
+      },
+      "representation": {
+        "type": "param_vector",
+        "params": [
+          3.0,
+          3.0,
+          -2.4093516745,
+          -6.0,
+          3.0,
+          0.0,
+          4.0,
+          -2.2379462728,
+          6.0,
+          6.1246100237
+        ]
+      }
+    },
+    {
+      "fitness": [
+        17027.571003,
+        -1.86966,
+        -0.774284
+      ],
+      "formulas": {
+        "surge": "3.0000 + 0.9409*sin(-6.0000*t + 6.0000*sd) + 2.8544*sd",
+        "subsidy": "0.0000 + -0.5768*sin(-6.0000*t + 6.0000*sd) + -4.0000*max(sd-1,0)"
+      },
+      "representation": {
+        "type": "param_vector",
+        "params": [
+          3.0,
+          0.9408642895,
+          -6.0,
+          6.0,
+          2.8544414271,
+          0.0,
+          -0.576752735,
+          -6.0,
+          6.0,
+          -4.0
+        ]
+      }
+    },
+    {
+      "fitness": [
+        11089.600169,
+        -1.965606,
+        -0.72668
+      ],
+      "formulas": {
+        "surge": "-0.5000 + 1.1408*sin(-3.4957*t + 0.4759*sd) + 3.0000*sd",
+        "subsidy": "0.0082 + 2.5752*sin(-5.2680*t + 4.8929*sd) + -4.0000*max(sd-1,0)"
+      },
+      "representation": {
+        "type": "param_vector",
+        "params": [
+          -0.5,
+          1.1408307488,
+          -3.4956824035,
+          0.4759493318,
+          3.0,
+          0.0082013144,
+          2.5752186879,
+          -5.2680024508,
+          4.8929356523,
+          -4.0
+        ]
+      }
+    },
+    {
+      "fitness": [
+        16567.855024,
+        -1.849638,
+        -0.755142
+      ],
+      "formulas": {
+        "surge": "3.0000 + -0.0712*sin(-6.0000*t + 0.5934*sd) + 2.3205*sd",
+        "subsidy": "0.0000 + -3.3227*sin(2.0880*t + 1.7567*sd) + -4.0000*max(sd-1,0)"
+      },
+      "representation": {
+        "type": "param_vector",
+        "params": [
+          3.0,
+          -0.0711568892,
+          -6.0,
+          0.5934228141,
+          2.3205060428,
+          0.0,
+          -3.3226782929,
+          2.0880225237,
+          1.7567007332,
+          -4.0
+        ]
+      }
+    },
+    {
+      "fitness": [
+        7899.377145,
+        -3.123104,
+        -0.710149
+      ],
+      "formulas": {
+        "surge": "1.1243 + -2.1207*sin(3.6923*t + 4.0216*sd) + -0.7309*sd",
+        "subsidy": "0.0000 + -0.4441*sin(-1.6141*t + 1.7814*sd) + -3.7576*max(sd-1,0)"
+      },
+      "representation": {
+        "type": "param_vector",
+        "params": [
+          1.1242636775,
+          -2.1207064865,
+          3.6923055892,
+          4.0215649552,
+          -0.7309348178,
+          0.0,
+          -0.4441253063,
+          -1.6140766178,
+          1.7814193192,
+          -3.7575914053
+        ]
+      }
+    }
+  ]
+}

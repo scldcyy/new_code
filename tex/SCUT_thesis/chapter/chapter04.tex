@@ -1,0 +1,1020 @@
+\chapter{动态 Stackelberg 博弈下的网约车平台运营策略优化算法}
+
+\section{Stackelberg 双层模型构建}
+
+\subsection{问题背景}
+
+本章聚焦动态环境下的网约车平台运营策略优化问题，考虑由\textbf{单个网约车平台（领导者）与大量异质性司机（跟随者）}组成的网约车市场。平台作为规则制定者，决定不同时空区域的动态定价系数与区域供给引导补贴强度，核心目标是同时优化平台利润、服务质量与司机收入公平性三大相互冲突的目标；司机作为规则响应者，在观测到平台的定价与补贴策略后，做出接单、拒单、空驶巡游等序列决策，核心目标是最大化自身长期累积净收入。
+
+该场景天然具备双层 Stackelberg 博弈的层级特性：平台的策略直接决定司机的收益环境，司机的行为响应直接影响平台的目标函数取值，形成了上层制定规则、下层响应规则的嵌套优化结构。同时，司机之间存在非合作竞争关系，单个司机的决策会通过改变局部市场的供需关系，影响其他司机的收益，形成了复杂的多智能体动态博弈。
+
+在平台规则先行给定、司机群体随后响应的层级结构下，该问题可被表述为动态双层优化。考虑到下层响应需要通过多智能体学习过程近似获得，且上层同时涉及平台利润、乘客等待时间与司机收入公平性的权衡，本章将平台规则表示为符号策略，并把司机群体的学习响应视为昂贵评估过程。
+
+为保证模型的严谨性与合理性，提出以下基本假设：
+
+\begin{enumerate}
+\item \textbf{理性经济人假设}：平台和司机均为理性决策主体，平台追求多目标综合最优，司机追求自身长期收益最大化；
+\item \textbf{竞争关系假设}：司机之间为非合作竞争关系，单个司机的决策会影响局部市场的供需平衡与其他司机的收益；
+\item \textbf{需求动态响应假设}：乘客需求在时空上服从非齐次泊松分布，且对平台定价与等待时间敏感，等待时间过长会导致乘客取消订单；
+\item \textbf{部分信息假设}：平台向所有司机公开定价与补贴策略，司机能够观测到局部市场的供需信息，但无法获取全局状态与其他司机的私有信息。
+\end{enumerate}
+
+\subsection{乘客需求生成模型}
+
+本文采用基于真实订单计数的非齐次泊松需求近似，并基于纽约市出租车公开运营记录\cite{new_york_city_taxi_and_limousine_commission_tlc_nodate}对泊松分布参数 $\lambda_{i,j,t}$ 进行估计，用于生成给定时间 $t$、空间 $(i,j)$ 下的乘客潜在需求。
+\begin{equation} \label{eq:demand_poisson} 
+P(\text{req} \mid i,j,t) \sim \text{Poisson}(\lambda_{i,j,t}),
+\end{equation} 
+\begin{equation} \label{eq:lambda_estimation} 
+\widehat{\lambda}_{i,j,t} = \frac{1}{D}\sum_{d=1}^{D} x_{i,j,t}^{(d)}.
+\end{equation} 
+
+其中，$x_{i,j,t}^{(d)}$ 表示第 $d$ 个观测日由数据集统计得到的对应时空单元订单计数，$D$ 为观测日总数。乘客的支付价格由基础价格与区域动态系数共同决定\cite{lei_scalable_2023}：
+\begin{equation} \label{eq:passenger_payment} 
+p_{i,j,t} = \alpha_{i,t} \cdot (F_{\text{base}} + \mu \cdot \text{dist}_{i,j}).
+\end{equation} 
+
+其中，$F_{\text{base}}$ 为基础价格，$\mu$ 为距离计价系数，$\alpha_{i,t}$ 为区域动态定价系数，$\text{dist}_{i,j}$ 表示行程距离。乘客需求具备动态响应特性：当乘客发起订单后，每个时间步有 $0.05 \alpha_{i,t}$ 的概率取消订单，达到最大等待时间后直接取消订单，用于刻画真实场景中的需求流失\cite{liu_retention_2024}。
+
+\subsection{下层模型：司机策略}
+
+在 Stackelberg 博弈的下层，将网约车司机建模为分布式强化学习智能体，每个司机的序列决策过程被建模为\textbf{POMDP}\cite{kaelbling_planning_1998}，通过多智能体强化学习求解最优响应策略。
+
+\textbf{定义 4.1 司机 POMDP 模型}：单个司机的 POMDP 可由六元组 $\langle S, A, P, R, \Omega, O \rangle$ 定义，其中：
+
+\textbf{1. 状态空间 S：}为每个司机 $k$ 设计 45 维连续状态空间，包含个体特征、时空信息、周围局部供需三大类特征，具体为：
+\begin{equation} \label{eq:state_individual} 
+s_{k}^{\text{ind}} = (\text{lat}, \text{lng}, n_{o}, n_{d}, \alpha, \beta),
+\end{equation} 
+\begin{equation} \label{eq:state_combined} 
+s_{k} = \left((s_{\ell}^{\text{ind}})_{\ell \in \mathcal{N}(k)}, t_{\text{norm}}, \tau_{k}, \rho_{k}\right),
+\end{equation} 
+其中：
+\begin{itemize}
+\item $\mathcal{N}(k)$ 表示司机 $k$ 所在网格及其相邻网格构成的局部邻域，$(s_{\ell}^{\text{ind}})_{\ell \in \mathcal{N}(k)}$ 表示该邻域内个体特征的拼接向量
+\item $\text{lat}, \text{lng}$ 表示所在六边形网格的归一化经纬度
+\item $n_{o}$ 表示当前区域订单数, $n_{d}$ 表示当前区域司机数
+\item $\bar{n}_{o}$ 表示邻居订单数, $\bar{n}_{d}$ 表示邻居司机数
+\item $\alpha$ 表示平台给定的加价系数，$\beta$ 表示平台给定的区域供给引导补贴强度
+\item $t_{\text{norm}}$ 表示归一化时间步
+\item $\tau_{k} \in \{0,1\}$ 表示司机类型
+\item $\rho_{k}$ 表示当日收入。
+\end{itemize}
+
+\textbf{2. 动作空间 A}：司机在每个决策时刻可采取的动作集合为：
+\begin{equation} \label{eq:action_space} 
+a_{t} = \{ a_{\text{serve}}, a_{\text{stay}}, a_{\text{move}_1}, a_{\text{move}_2}, a_{\text{move}_3}, a_{\text{move}_4}, a_{\text{move}_5}, a_{\text{move}_6} \},  
+\end{equation} 
+其中：
+\begin{itemize}
+\item $a_{\text{serve}}$：即司机可以选择在当前网格接单
+\item $a_{\text{stay}}$：原地等待
+\item $a_{\text{move}_d}$：向相邻的 6 个六边形网格进行空驶重定位。
+\end{itemize}
+
+\textbf{3. 状态转移函数 P}：$P(s_{t+1} \mid s_t, a_t)$ 表示司机在状态 $s_{t}$ 采取动作 $a_{t}$ 后，转移到状态 $s_{t+1}$ 的概率，由车辆移动、订单生成、其他司机的动作共同决定。
+
+\textbf{4. 奖励函数 R}：司机的即时奖励定义为当前有效决策节点上的单步净收入，具体为：
+
+\begin{equation} \label{eq:reward_function} 
+r_{t}(s_{t}, a_{t} \sim \pi_{k} \mid \delta, \pi_{-k}) = 
+\begin{cases} 
+(1-\eta) p_{i,j,t} - c \Delta t_{i,j}, & a_{t} = a_{\text{serve}} \\ 
+r_{\text{idle}} + \beta_{i,t}, & a_{t} = a_{\text{stay}} \\ 
+-c_{\text{move}} + \max(\beta_{z',t} - \beta_{i,t}, 0), & a_{t} = a_{\text{move}_d}, 1 \le d \le 6 
+\end{cases},
+\end{equation} 
+\noindent 对应的长期累计期望回报定义为：
+\begin{equation} \label{eq:utility_function} 
+U_{k} = E\left[ \sum_{t=0}^{\infty} \gamma^{t} r_{t} \right],
+\end{equation} 
+\begin{equation} \label{eq:optimal_policy} 
+\pi^{*} = \arg\max_{\pi} U_{k},
+\end{equation} 
+其中：
+\begin{itemize}
+\item $\eta$ 为平台抽成比例；
+\item $p_{i,j,t}$ 为订单车费；
+\item $c$ 为单位时间行驶成本；
+\item $\Delta t_{i,j}$ 为行程耗时；
+\item $r_{\text{idle}}$ 为司机在当前区域保持在线可服务状态时的基础等待收益；
+\item $c_{\text{move}}$ 为司机执行一步跨区迁移时的成本；
+\item $\beta_{i,t}$ 为平台在区域 $i$ 发放的驻留补贴，用于奖励司机在该区域保持可服务状态；
+\item $\max(\beta_{z',t} - \beta_{i,t}, 0)$ 表示从当前区域 $i$ 迁移至目标区域 $z'$ 时获得的迁移补贴差额。
+\end{itemize}
+
+\textbf{5. 观测空间 $\Omega$ 与观测函数 O}：每个司机仅能观测到自身的局部状态 $s_{k,t}$，无法获取全局状态与其他司机的私有信息，符合真实场景的分布式决策特性。
+
+\subsection{上层模型：平台策略}
+
+平台作为 Stackelberg 博弈的领导者，其核心决策是制定动态定价与供给引导补贴策略，即根据不同时空区域的供需状态，输出定价系数与区域激励强度。
+
+\textbf{定义 4.2 平台策略}：平台的策略 $\delta$ 是一个从时空供需状态到定价与供给引导补贴参数的映射函数：
+\begin{equation} \label{eq:platform_policy} 
+\delta : s_{z,t} = (z, t, n_{o}, n_{d}, sd) \to (\alpha_{z,t}, \beta_{z,t}),
+\end{equation} 
+其中：
+
+\begin{enumerate}
+\item $z$ 为地理网格编号，$t$ 为时间步；
+\item $n_{o}, n_{d}$ 为网格 $z$ 在时间 $t$ 的订单数与空闲司机数，$sd = \frac{n_o}{n_d + \varepsilon}$ 为供需比；
+\item $\alpha_{z,t} \in [0.5, 5.0]$ 为区域 $z$ 在时刻 $t$ 的动态定价系数，用于调整该区域订单的支付价格；
+\item $\beta_{z,t} \ge 0$ 为区域 $z$ 在时刻 $t$ 的供给引导补贴强度，用于奖励司机在目标区域保持可服务状态，或补偿司机向高激励区域迁移时的机会成本。
+\end{enumerate}
+
+\subsection{问题定义}
+
+平台需要同时优化三个相互冲突的目标，构建最大化多目标优化问题：
+\begin{equation} \label{eq:platform_multi_obj} 
+\max_{\delta} F(\delta) = \max_{\delta} (J_{1}(\delta), J_{2}(\delta), J_{3}(\delta)).
+\end{equation} 
+
+\textbf{1. 目标 1：最大化平台总利润：}
+\begin{equation} \label{eq:platform_profit} 
+J_{1}(\delta, \pi^{*}) = \sum_{t=0}^{T} \left(R_{t}^{\text{commission}}(\delta,\pi^{*}) - C_{t}^{\text{guide}}(\delta,\pi^{*}) - C_{t}^{\text{floor}}(\delta,\pi^{*})\right),
+\end{equation} 
+其中 $R_{t}^{\text{commission}}$ 表示平台在时段 $t$ 从已完成订单中获得的抽成收入，$C_{t}^{\text{guide}}$ 表示实际发生的驻留补贴与迁移补贴支出，$C_{t}^{\text{floor}}$ 表示平台用于维持最低单次净收入阈值的保底补贴成本，$\pi^{*}$ 为给定平台策略 $\delta$ 下司机群体的均衡策略。
+
+\textbf{2. 目标 2：最小化乘客平均等待时间（最大化服务质量）}
+
+为统一优化方向，对等待时间取负值，目标为：
+\begin{equation} \label{eq:platform_wait} 
+J_{2}(\delta, \pi^{*}) = - \frac{\sum_{t=0}^{T} \sum_{(i,j) \in \text{Total}} w_{i,t}(\delta, \pi^{*})}{\sum_{t=0}^{T} |Total|},
+\end{equation} 
+其中 $w_{i,t}$ 为乘客订单的等待时长。
+
+\textbf{3. 目标 3：最小化司机收入基尼系数（最大化收入公平性）}
+\begin{equation} \label{eq:platform_gini} 
+J_{3}(\delta, \pi^{*}) = - \frac{\sum_{k=1}^{K} \sum_{m=1}^{K} |U_{k} - U_{m}|}{2K^{2} \bar{U}},  
+\end{equation} 
+其中 $K$ 为司机总数，$U_{k}$ 为司机 $k$ 的累计收入，$\bar{U}$ 为司机平均收入\cite{gini_measurement_1921}。
+
+\section{TL-SAMPMOGP 上层求解算法设计}
+
+本章上层求解的主要瓶颈在于，任一平台策略都需要经过完整的下层仿真与多智能体训练后，才能得到真实多目标收益。为降低这一评估成本，本文采用\textbf{代理辅助多种群多目标遗传规划算法(TL-SAMPMOGP)} 作为上层主算法。由于TL-SAMPMOGP涉及多个复杂模块，为避免后文在实验分析中出现术语分散、模块堆叠的情况，本节先给出 TL-SAMPMOGP 的算法模块总结，如表 \ref{tab:tl_sampmogp_overview}所示，再分别说明策略表示、代理辅助优化、自适应迁移门控和多种群协同搜索的具体实现。
+
+\begin{table}[htbp]
+    \centering
+    \caption{TL-SAMPMOGP 算法模块}
+    \label{tab:tl_sampmogp_overview}
+    \scriptsize
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{0.95}
+    \begin{tabular}{p{0.28\textwidth} p{0.60\textwidth}}
+        \toprule
+        模块 & 作用说明 \\
+        \midrule
+        \multicolumn{2}{l}{\textbf{核心算法模块}} \\
+        双树 GP 策略表示 & 用加价树 $T_{\alpha}$ 与补贴树 $T_{\beta}$ 直接表示平台规则，在可解释前提下搜索非线性时空定价与补贴函数。 \\
+        GPR+EHVI 代理辅助预筛 & 用代理模型近似上层黑盒收益，并通过 EHVI 优先筛选更值得进入真实评估的候选规则。 \\
+        自适应迁移门控热启动 & 对进入真实评估的候选规则复用相似历史策略参数，减少下层 SharedPPO 的重复训练成本。 \\
+        MPMO 多种群协同搜索 & 将利润、等待时间与公平性三个目标拆分到不同子种群并行搜索，再通过共享档案与跨种群迁移保持协同。 \\
+        \midrule
+        \multicolumn{2}{l}{\textbf{提升搜索效率的辅助模块}} \\
+        基于行为特征的 QD 档案 & 在不同规则行为模式下保留代表性候选体，避免搜索过早收缩到少数相似公式。 \\
+        结构奖励与行为特征评分 & 将 EHVI、行为差异和规则复杂度合成为预筛排序分数，优先保留有效且可读的规则。 \\
+        树深约束与空间感知修复 & 抑制树膨胀，并避免规则退化。 \\
+        \midrule
+        \multicolumn{2}{l}{\textbf{实验实现细节}} \\
+        参考状态集上的表现型映射 & 将语法树输出映射为连续特征向量，供 GPR 代理模型训练与检索使用。 \\
+        确认性真实评估与档案回写 & 代理只负责预筛，入选规则仍需经过 SharedPPO 得到真实收益，并将结果写到档案库和知识库。 \\
+        知识库可靠性反馈 & 根据迁移后真实表现更新历史条目的可靠性，为后续热启动提供更稳健的信息来源。 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{平台策略表示方法}
+
+上层平台策略 $\delta$ 是一个根据当前区域状态 $s_{z,t} = (t, n_{o}, n_{d}, sd)$ 决定动态定价与供给引导补贴的函数 $\delta : s_{z,t} \to (\alpha_{z,t}, \beta_{z,t})$。其中，$\alpha_{z,t}$ 表示区域 $z$ 在时刻 $t$ 面向该区域出发订单的动态定价系数，用于调节乘客支付价格；$\beta_{z,t}$ 表示区域 $z$ 在时刻 $t$ 的供给引导补贴强度，用于激励司机驻留在该区域保持可服务状态，或补偿司机向高激励区域迁移时的机会成本。本文采用双树 GP 表示平台策略，即分别由一棵定价树和一棵补贴树输出 $\alpha_{z,t}$ 与 $\beta_{z,t}$，再映射到可执行区间。为了求解这一高维黑盒优化问题，通常有三种策略表示与求解范式：基于经验公式的参数优化可采用差分进化算法（differential evolution, DE）等连续空间启发式算法\cite{storn_differential_1997}；基于神经网络的策略学习可采用近端策略优化等策略梯度方法\cite{schulman_proximal_2017}，也可参考时空定价强化学习研究中的平台控制建模方式\cite{chen_spatial-temporal_2021}；基于符号回归的启发式搜索则利用遗传规划在表达式树空间中直接搜索可解释策略，表达式树形式兼具搜索灵活性与规则可解释性\cite{makke_interpretable_2024}。
+
+在建立双层博弈的基线模型时，传统的做法往往采用 DE 作为求解器。在使用 DE 时，研究者必须为平台策略预设一个包含待定参数的经验公式，例如：
+\begin{equation} \label{eq:de_alpha} 
+\alpha = p_{0} + p_{1} \cdot \sin(p_{2} \cdot t + p_{3} \cdot sd) + p_{4} \cdot sd,
+\end{equation} 
+\begin{equation} \label{eq:de_beta} 
+\beta = p_{5} + p_{6} \cdot \sin(p_{7} \cdot t + p_{8} \cdot sd) + p_{9} \cdot \max(sd - 1, 0).
+\end{equation} 
+
+DE 的搜索仅发生在这 10 个实数参数（$p_{0}$ 到 $p_{9}$）张成的连续空间内。若有效定价规律超出预设公式的表达能力，搜索上限就会受到表示形式本身的限制。若直接采用 RL 拟合上层策略，则上层平台与下层司机策略需要在同一仿真闭环中反复交互。当区域数量、司机规模和策略空间同步扩大时，真实评估预算会迅速被训练过程消耗。相比之下，GP 不预设公式拓扑，能够通过多树交叉与变异在语法树空间中搜索嵌套非线性、阈值效应和变量交互\cite{koza_genetic_1992}。表达式树本身也适合承载可解释的非线性关系，这使符号回归可以同时满足规则可解释性和策略表达能力\cite{makke_interpretable_2024}。基于这一考虑，本文将上层决策变量表示为随时空状态变化的函数型变量，并采用多目标遗传规划执行符号回归搜索。动态定价系数 $\alpha_{z,t}$ 和供给引导补贴 $\beta_{z,t}$ 的表达式树实例如图 \ref{fig:expression_trees} 所示，树节点包含基本算术运算、非线性函数和输入变量，树叶节点为输入变量或常数。通过遗传规划的交叉与变异操作，在表达式树空间中搜索能够同时优化平台利润、服务质量和司机收入公平性的策略。
+
+\begin{figure}[htbp]
+    \centering
+    \subfloat[动态定价系数$\alpha_{z,t}$示例]{
+        \includegraphics[width=0.4\textwidth]{img/tree_alpha.pdf}
+    }
+    \hfill
+    \subfloat[供给引导补贴 $\beta_{z,t}$示例]{
+        \includegraphics[width=0.4\textwidth]{img/tree_beta.pdf}
+    }
+    \caption{平台策略双树表达示例}
+    \label{fig:expression_trees}
+\end{figure}
+
+\subsection{高斯过程代理模型辅助优化}
+
+由于上层每一次真实评估都要调用下层 MARL 仿真，平台策略搜索不能对所有候选体一视同仁地执行全评估。本文引入多输出 GPR 作为代理模型，用于近似上层策略与多目标收益 $F(\delta) = (J_{1}, J_{2}, J_{3})$ 之间的黑盒映射关系，并据此筛选更值得进入真实评估的候选策略。GPR 为预测均值和不确定性提供了标准贝叶斯表达\cite{rasmussen_gaussian_2006}；在昂贵优化流程中，代理模型的作用是把真实评估预算集中到更具潜力的候选解上\cite{he_review_2023}。
+
+\textbf{1. 基于参考状态的表现型特征提取}
+
+由于标准 GPR 无法直接处理 GP 算法生成的离散语法树结构，本研究采用\textbf{表现型映射}技术。具体而言，算法预先在时空状态空间中均匀采样一组参考状态集 $S_{\text{ref}} = \{s_{1}, \dots, s_{K}\}$。对于任意由 GP 生成的策略个体 $\delta_{i}$，将其作用于参考状态集，计算输出向量：
+\begin{equation} \label{eq:pheno_feature} 
+X_{\text{pheno}} = [\delta_{i}(s_{1}), \dots, \delta_{i}(s_{K})]^{T},  
+\end{equation} 
+该连续的实数向量 $X_{\text{pheno}}$ 即为策略 $\delta_{i}$ 的表现型特征（Phenotype）。它从数值映射层面表征了公式的内在行为逻辑，以此作为 GPR 模型的标准输入，有效地将符号空间与连续概率模型之间进行映射。
+
+\textbf{2. 多输出高斯过程预测}
+
+利用已评估的策略档案库（Archive）$A = \{(X_{\text{pheno}}^{i}, F(x^{i}))\}$ 训练 GPR 模型。给定一个新的候选策略表现型 $X_{\text{pheno}}^{*}$，GPR 不仅能够预测其在利润、效率和公平性三个目标上的后验均值向量 $\mu_{*}$，还能输出认知不确定性（协方差矩阵）$\Sigma_{*}$：
+\begin{equation} \label{eq:gpr_inference} 
+P(F_{*} \mid A, X_{\text{pheno}}^{*}) \sim \mathcal{N}(\mu_{*}, \Sigma_{*}),
+\end{equation} 
+后验均值用于估计候选策略在三个目标上的位置，协方差则反映代理对该估计的置信程度。两者共同构成后续预筛步骤的依据。
+
+\textbf{3. 基于 EHVI 的预筛选机制} 
+
+在多目标演化过程中，如何利用代理模型的预测结果挑选最值得进行真实 MARL 评估的个体是核心难点。本研究采用 EHVI 作为采集函数。定义当前真实评估得到的非支配解集为 $P$，其与参考点所围成的超体积为 $\text{HV}(P)$。对于候选策略 $\delta$，其预测分布能够带来的超体积改进期望可表示为：
+\begin{equation} \label{eq:ehvi_calc} 
+\text{EHVI}(\delta) = \int_{-\infty}^{\infty} \max(0, \text{HV}(P \cup \{y\}) - \text{HV}(P)) \cdot p(y \mid X_{\text{pheno}}^{*}) dy,  
+\end{equation} 
+通过计算子代种群中所有个体的 EHVI 值，算法优先筛选出 EHVI 得分最高的 $K$ 个策略进入真实 MARL 环境。这样，有限的真实评估预算会更多分配给更可能扩展当前帕累托前沿的候选体。
+
+EHVI 预筛过程如算法 \ref{alg:surrogate_filter} 所示。该步骤并不改变候选策略的表达式结构，而是在真实评估前利用代理后验分布完成一次预算分配，把下层 MARL 仿真集中用于更可能带来前沿增量的策略。
+
+\begin{algorithm}[htbp]
+    \caption{基于 EHVI 的代理辅助筛选算法}
+    \label{alg:surrogate_filter}
+    \begin{algorithmic}[1]
+        \Require 子代种群 $O$，高斯过程代理模型 $M$，真实评估配额 $K$，参考状态集 $S_{\text{ref}}$，当前非支配解集 $P$
+        \Ensure 真实评估集合 $O_{\text{real}}$
+
+        \For{$i = 1$ \textbf{to} $|O|$}
+            \State 提取个体 $O[i]$ 的表现型特征 $X_{\text{pheno}}$
+            \State 利用代理模型预测后验均值 $\boldsymbol{\mu}$ 与协方差 $\boldsymbol{\Sigma}$
+            \State 计算个体 $O[i]$ 相对于当前非支配解集 $P$ 的 EHVI 值
+            \State 将 EHVI 结果记录为 $O[i].\text{ehvi}$
+        \EndFor
+
+        \State 按照 EHVI 值对 $O$ 进行降序排序
+        \State 取前 $K$ 个个体作为真实评估集合 $O_{\text{real}}$
+
+        \For{$i = K+1$ \textbf{to} $|O|$}
+            \State 使用代理模型的预测均值填充 $O[i]$ 的近似适应度
+        \EndFor
+
+        \State \Return $O_{\text{real}}$
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{基于自适应迁移门控的热启动}
+
+尽管 GPR 代理模型减少了真实评估次数，但每一个被选中的平台策略仍需经过下层多智能体强化学习训练才能得到真实收益。因此，下层评估器需要同时解决三个问题：是否迁移、迁移多少、如何根据评估结果修正历史知识。若仍采用最近邻全量热启动，虽然能缩短部分相似策略的初期训练时间，但也容易因为源策略质量不足或历史迁移不稳定而产生负迁移\cite{tan_knowledge_2023}。
+
+为此，本文将策略档案库扩展为知识库（knowledge base, KB）
+\begin{equation}
+KB=\{(X_{\text{pheno}}^{i},\theta_i^{*},F_i,r_i)\},
+\end{equation}
+其中 $X_{\text{pheno}}^{i}$ 为策略表现型特征，$\theta_i^{*}$ 为对应下层收敛策略参数，$F_i$ 为该策略的真实多目标收益，$r_i\in[0,1]$ 为该知识条目的迁移可靠性。对新候选策略 $\delta_{\text{new}}$，首先在表现型空间中检索最近邻历史样本，并计算归一化距离
+\begin{equation}
+d=\frac{\|X_{\text{pheno}}^{\text{new}}-X_{\text{pheno}}^{\text{src}}\|_2}{\sqrt{\dim(X_{\text{pheno}})}},
+\qquad,
+\end{equation}
+
+\begin{equation}
+s^{\text{dist}}=\exp\left(-\left(\frac{d}{\tau}\right)^2\right),
+\end{equation}
+
+其中 $\tau$ 为相似性尺度参数。距离得分越高，说明当前策略与历史策略在行为层面越接近。
+
+仅依赖距离阈值并不足以保证迁移有效。为避免符号歧义，先将源策略在三个目标上的真实收益 $F^{\text{src}}=(F_1^{\text{src}},F_2^{\text{src}},F_3^{\text{src}})$ 映射到统一量纲下：
+\begin{equation}
+\tilde{F}_{m}^{\text{src}}=\frac{F_{m}^{\text{src}}-\underline{F}_{m}}{\overline{F}_{m}-\underline{F}_{m}+\epsilon}, \qquad m\in\{1,2,3\},
+\end{equation}
+其中 $[\underline{F}_{m},\overline{F}_{m}]$ 由知识库中已评估样本在第 $m$ 个目标上的公共经验边界给出，$\epsilon$ 为防止分母为零而引入的极小正数。此时 $\tilde{F}_{m}^{\text{src}}$ 即表示源策略在第 $m$ 个目标维度上的归一化表现。本文进一步根据历史样本在三目标空间中的归一化收益构造源策略质量分数
+\begin{equation}
+q^{\text{src}}=\frac{1}{3}\sum_{m=1}^{3}\tilde{F}_{m}^{\text{src}},
+\end{equation}
+并将其与历史可靠性 $r_i$ 加权融合为支持分数
+\begin{equation}
+s^{\text{sup}}=(1-\lambda)r_i+\lambda q^{\text{src}},
+\end{equation}
+
+\begin{equation}
+\qquad
+g=s^{\text{dist}}\cdot s^{\text{sup}},
+\end{equation}
+
+其中 $\lambda$ 为质量项权重，$g$ 为最终迁移门控分数。当 $g\ge\eta$ 时接受迁移，否则退回基础初始化，其中 $\eta$ 为门控阈值。
+
+与通过阈值即全量继承参数的硬热启动不同，本文对迁移强度进行连续调节。设最小迁移混合系数为 $\omega_{\min}$，则实际混合系数$\omega$为：
+\begin{equation}
+\omega=\omega_{\min}+(1-\omega_{\min})g.
+\end{equation}
+据此将当前基础参数 $\theta_{\text{base}}$ 与源策略参数 $\theta_{\text{src}}^{*}$ 进行部分混合：
+\begin{equation}
+\theta_{\text{init}}=(1-\omega)\theta_{\text{base}}+\omega\theta_{\text{src}}^{*}.
+\end{equation}
+该策略保留了历史知识带来的良好初始化，同时避免了不完全匹配时旧参数对当前训练的过强牵引。
+
+在完成当前候选策略的真实评估后，本文进一步根据源策略与目标策略在归一化目标空间中的一致性，对知识库可靠性进行更新。设兼容性分数为
+\begin{equation}
+c=\exp\left(-\frac{\|\tilde{F}^{\text{src}}-\tilde{F}^{\text{dst}}\|_2}{\sqrt{3}}\right),
+\end{equation}
+则可靠性采用指数滑动平均更新为
+\begin{equation}
+r_i^{+}=\rho r_i+(1-\rho)c,
+\end{equation}
+其中 $\rho$ 为可靠性衰减系数。若某一知识条目多次迁移后兼容性分数$c$较低，其可靠性会逐步下降，从而在后续评估中被自动降权。据此，提出的迁移学习实现了相似性检索、质量评估、可靠性反馈和部分混合四个环节的闭环热启动。
+
+
+\subsection{TL-SAMPMOGP 的多种群协同机制}
+
+TL-SAMPMOGP 的核心问题是：如何在有限真实评估预算下，同时找到利润高、等待时间短、收入更公平的平台规则。若仍采用单一种群统一搜索，三个目标往往会在同一群个体中直接竞争，容易出现某一目标搜索得很深，其他目标覆盖不足的情况。为此，本文采用多种群-多目标（multiple populations for multiple objectives, MPMO）协同进化框架\cite{zhan_multiple_populations_2013}：将上层种群划分为利润、等待时间与公平性三个子种群，每个子种群重点搜索一个目标方向，但共享同一个全局 Pareto 档案库，并通过周期性的跨种群迁移交换有价值的规则结构。
+
+但是，仅有多种群还不够。因为如果只保留当前分数最高的少数规则，很多暂时表现一般的潜在候选解会过早被淘汰，使得搜索过早收敛。为此，本文进一步引入质量-多样性（quality-diversity, QD）档案思想\cite{qin_survey_2026}。QD 的基本想法是：不仅保留高质量的个体，也保留多样性的个体，从而让搜索过程中持续存在多种有代表性的候选方案。本文采用\textbf{基于行为特征的 QD 档案}，即不按表达式树具体结构来区分规则，而是按规则在一组参考状态上的实际输出行为来区分。这样做的好处是，两棵树即使写法不同，只要行为几乎一样，就不会被误当成两类完全不同的规则；反之，只要行为明显不同，即使树结构相似，也会被保留下来。
+
+设参考状态集为 $S_{\text{ref}}=\{s_k=(t_k,n_{o,k},n_{d,k},sd_k)\}_{k=1}^{K}$，并令 $\mathcal{P}_{\text{ref}}$ 表示其中具有相同时段但空间状态不同的状态对集合。对任一候选策略 $\delta$，本文用两个变量刻画其行为特征。第一个变量是\textbf{空间区分度} $d_{\text{spa}}(\delta)$，用于衡量同一时段下，规则会不会随着区域供需状态变化而明显变化：
+
+\begin{equation}
+d_{\text{spa}}(\delta)=\frac{1}{|\mathcal{P}_{\text{ref}}|}\sum_{(s,s')\in\mathcal{P}_{\text{ref}}}\frac{\|\delta(s)-\delta(s')\|_{1}}{\|(n_o,n_d,sd)-(n_o',n_d',sd')\|_{1}+\epsilon},
+\end{equation}
+
+其中 $\epsilon$ 为防止分母为零的极小正数。第二个变量是\textbf{输出层级数} $\ell(\delta)$，用于衡量该规则在参考状态上会输出多少种不同层次的定价与补贴水平。将两棵策略树在参考状态集上的输出经步长为 $h$ 的分块算子 $\mathcal{Q}_h(y)=\left\lfloor \frac{y}{h} \right\rfloor$ 离散化，定义输出层级数
+
+\begin{equation}
+\ell(\delta)=\left|\left\{\mathcal{Q}_{h}\!\left(\alpha_{\delta}(s)\right): s\in S_{\text{ref}}\right\}\cup\left\{\mathcal{Q}_{h}\!\left(\beta_{\delta}(s)\right): s\in S_{\text{ref}}\right\}\right|.
+\end{equation}
+
+于是，候选策略的\textbf{行为特征向量}可表示为 $b(\delta)=\bigl(d_{\text{spa}}(\delta),\ell(\delta)\bigr)$。将该向量映射到预先划分的二维网格单元 $\Gamma(b(\delta))$ 后，QD 档案对每个网格只保留一个最有代表性的策略，即该网格中质量得分最高的个体：
+
+
+\begin{equation}
+A_{\text{QD}}[u]=\arg\max_{\delta:\Gamma(b(\delta))=u} q(\delta),
+\end{equation}
+
+\begin{equation}
+ \qquad q(\delta)=\Delta HV(\delta\mid PF),
+\end{equation}
+
+其中 $\Delta HV(\delta\mid PF)$ 表示策略 $\delta$ 相对于当前非支配集 $PF$ 的超体积增量。换言之，QD 档案保留的是在某一类行为模式下最值得继续追踪的规则。这样，MPMO 负责让不同目标方向并行搜索，基于行为特征的 QD 档案则负责在每个方向内继续保留行为多样性，两者共同避免搜索过早收缩到少数相似规则上。
+
+在 GP 搜索中，另一个常见问题是\textbf{树膨胀}（tree bloat），即表达式树不断变长、变深，但性能未必同步提升\cite{koza_genetic_1992}。如果不加控制，最终得到的规则虽然可能有效，却会非常难以理解其语义信息，也更容易出现过拟合现象，泛化性能下降。为此，TL-SAMPMOGP 采用最大树深对进化过程中的表达式树进行正则约束。同时，为了避免算法把树压短而牺牲策略的表达能力，本文采用了空间感知修复机制。设平台策略由加价树 $T_{\alpha}$ 和补贴树 $T_{\beta}$ 组成，定义其活跃变量集合为 $V(\delta)=V(T_{\alpha})\cup V(T_{\beta})$。若出现 $V(\delta)\subseteq\{t\}$，说明当前规则已经出现退化，仅依赖单一变量决策，失去了对区域供需差异的感知能力。此时，算法会在随机选取的终端节点处注入空间状态变量 {no, nd, sd} 中的一个，以恢复策略的表达能力。
+
+此外，本文还采用了结构奖励机制，用于保留结构简单但性能良好的规则，将策略复杂度定义为
+
+\begin{equation}
+C(\delta)=\frac{|N(T_{\alpha})|+|N(T_{\beta})|}{N_{\max}}+\frac{\mathrm{depth}(T_{\alpha})+\mathrm{depth}(T_{\beta})}{2D_{\max}},
+\end{equation}
+
+其中 $|N(\cdot)|$ 表示节点数，$\mathrm{depth}(\cdot)$ 表示树深，$N_{\max}$ 与 $D_{\max}$ 分别为节点规模与树深的归一化上界。进一步地，基于参考状态集，可将结构奖励表示为
+
+\begin{equation}
+R_{\text{str}}(\delta)=\frac{\widetilde{d}_{\text{spa}}(\delta)+\widetilde{\ell}(\delta)}{2}-\widetilde{C}(\delta),
+\end{equation}
+
+其中 $\widetilde{d}_{\text{spa}}(\delta)$、$\widetilde{\ell}(\delta)$ 和 $\widetilde{C}(\delta)$ 分别为归一化后的空间区分度、输出层级数和复杂度。于是，在代理预筛阶段，对候选解的综合排序分数可表示为
+
+\begin{equation}
+\mathrm{Score}(\delta)=\mathrm{EHVI}(\delta)+\lambda_{\text{str}}R_{\text{str}}(\delta),
+\end{equation}
+
+其中 $\lambda_{\text{str}}$ 为结构奖励权重。该分数的含义是，在前沿扩展能力接近时，优先保留那些结构更简单、但仍能明显区分不同区域状态的规则。
+
+基于以上设计，TL-SAMPMOGP 的整体流程可以概括为：三个子种群分别生成候选规则，代理模型结合 EHVI、行为特征信息和结构奖励进行预筛选，被选中的规则再通过下层热启动强化学习进行真实评估，最后由全局档案库、QD 档案和知识库共同更新搜索状态。其主流程见算法 \ref{alg:samogp}，对应的单个子种群的子代生成过程见算法 \ref{alg:generate_offspring}。
+
+\begin{algorithm}[htbp]
+    \caption{TL-SAMPMOGP 多种群协同主流程}
+    \label{alg:samogp}
+    \footnotesize
+    \begin{algorithmic}[1]
+        \Require 子种群规模 $N$，子种群数量 $M=3$，最大进化代数 $G_{\max}$，每代真实评估配额 $K$，迁移周期 $L$，参考状态集 $S_{\text{ref}}$
+        \Ensure 近似帕累托前沿 $PF$
+
+        \State 初始化三个目标子种群 $\{\text{Pop}_{0}^{(m)}\}_{m=1}^{M}$，每个子种群随机生成 $N$ 个双树个体
+        \State 初始化档案库 $A \gets \emptyset$，知识库 $KB \gets \emptyset$
+        \State 对 $\cup_{m=1}^{M}\text{Pop}_{0}^{(m)}$ 中个体执行真实评估，并将结果加入档案库 $A$
+        \State 基于档案库 $A$ 训练 GPR 代理模型 $M$
+        \State 基于全局非支配排序初始化帕累托前沿 $PF$
+
+        \For{$g = 1$ \textbf{to} $G_{\max}$}
+            \For{$m = 1$ \textbf{to} $M$}
+                \State 基于父代子种群 $\text{Pop}_{g-1}^{(m)}$ 生成子代 $\text{Offspring}^{(m)}$
+                \State 结合 EHVI、结构奖励与行为特征评分对子代进行代理预筛选
+            \EndFor
+            \State 汇总三个子种群的候选体，选取前 $K$ 个个体组成真实评估集合 $O_{\text{real}}$
+            \For{$i = 1$ \textbf{to} $|O_{\text{real}}|$}
+                \State 在知识库中检索与 $O_{\text{real}}[i]$ 最相似的历史策略
+                \State 计算距离得分、源策略质量、历史可靠性与迁移门控分数
+                \State 若门控通过，则按混合系数执行部分参数热启动，否则退回基础初始化
+                \State 完成真实评估后，将新个体及其多目标适应度加入档案库 $A$
+                \State 将新策略、收敛后的下层模型参数及可靠性反馈写回知识库 $KB$
+            \EndFor
+            \State 使用更新后的档案库 $A$ 重新训练代理模型 $M$
+            \For{$m = 1$ \textbf{to} $M$}
+                \State 将 $\text{Pop}_{g-1}^{(m)}$ 与 $\text{Offspring}^{(m)}$ 合并，并在全局 Pareto 优先且兼顾目标 $m$ 偏好的准则下形成 $\text{Pop}_{g}^{(m)}$
+            \EndFor
+            \If{$g \bmod L = 0$}
+                \State 执行跨种群迁移与档案精英注入
+            \EndIf
+            \State 更新帕累托前沿 $PF$
+        \EndFor
+
+        \State \Return $PF$
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+    \caption{单个子种群的子代生成流程}
+    \label{alg:generate_offspring}
+    \begin{algorithmic}[1]
+        \Require 当前种群 $\text{Pop}$，交叉概率 $P_{c}$，变异概率 $P_{m}$
+        \Ensure 子代种群 $O$
+
+        \State $O \gets \emptyset$
+        \While{$|O| < |\text{Pop}|$}
+            \State 通过锦标赛选择得到父代个体 $P_{1}$ 和 $P_{2}$
+            \State 复制父代得到子代个体 $C_{1}$ 和 $C_{2}$
+            \If{$\text{Rand}() < P_{c}$}
+                \For{$i \in \{\text{加价树}, \text{补贴树}\}$}
+                    \If{$\text{Rand}() < 0.5$}
+                        \State 对 $C_{1}[i]$ 与 $C_{2}[i]$ 执行单点子树交叉
+                    \EndIf
+                \EndFor
+            \EndIf
+            \If{$\text{Rand}() < P_{m}$}
+                \For{$i \in \{\text{加价树}, \text{补贴树}\}$}
+                    \If{$\text{Rand}() < 0.5$}
+                        \State 对 $C_{1}[i]$ 执行均匀变异
+                        \State 对 $C_{2}[i]$ 执行均匀变异
+                    \EndIf
+                \EndFor
+            \EndIf
+            \State $O \gets O \cup \{C_{1}, C_{2}\}$
+        \EndWhile
+        \State \Return $O$
+    \end{algorithmic}
+\end{algorithm}
+
+为便于整体梳理 TL-SAMPMOGP 各模块的关系，图 \ref{fig:SAMOGP_flowchart} 展示了算法的总体结构，其中包含多种群搜索、代理预筛、真实评估和档案更新四个核心模块。图 \ref{fig:SAMOGP_react_struct} 则给出了子种群、代理模型、知识库与真实评估器之间单代迭代的交互模式。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{img/SAMOGP_flowchart.png}
+    \caption{TL-SAMPMOGP 多种群协同框架}
+    \label{fig:SAMOGP_flowchart}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1.0\textwidth]{img/SAMOGP_react_struct.pdf}
+    \caption{TL-SAMPMOGP 单代迭代中的信息交互关系}
+    \label{fig:SAMOGP_react_struct}
+\end{figure}
+
+\section{下层求解算法设计}
+
+在本文双层框架中，下层算法承担响应评估器的作用：给定上层平台策略 $\delta$ 后，需要在有限训练预算内刻画司机群体的响应行为，并将对应的平台利润、乘客等待时间和司机收入公平性反馈给上层搜索。相应的完整下层强化学习真实评估流程如算法 \ref{alg:real_evaluation} 所示。该过程负责把上层平台规则映射为平台利润、乘客等待时间和司机收入公平性三个目标值。因此，下层求解器既要避免为每名司机分别训练策略所带来的维度灾难，也要保留个体观测差异，使同一策略网络能够服务于不同位置、不同状态的司机。
+
+\begin{algorithm}[htbp]
+    \caption{真实评估与强化学习仿真}
+    \label{alg:real_evaluation}
+    \begin{algorithmic}[1]
+        \Require 平台策略函数 $\delta_{\text{func}}$
+        \Ensure 多目标适应度 $(f_{\text{profit}}, f_{\text{efficiency}}, f_{\text{fairness}})$
+
+        \State 初始化共享参数的 PPO 下层智能体 $\pi_{\text{follower}}$
+        \For{$ep = 1$ \textbf{to} $\text{Episodes}$}
+            \State $s \gets \text{Env.Reset()}$
+            \State $ep\_profit \gets 0$
+            \While{\textbf{not} $done$}
+                \State 根据当前状态选择下层动作 $a \gets \pi_{\text{follower}}(s)$
+                \State 执行动作并与环境交互，得到 $(s', r_{\text{driver}}, done, info)$
+                \State 将 $(s, a, r_{\text{driver}}, s')$ 存入经验缓冲区
+                \State $ep\_profit \gets ep\_profit + info[\text{step\_profit}]$
+                \State $s \gets s'$
+            \EndWhile
+            \State 使用当前批次轨迹更新下层策略网络
+            \State 记录本轮的利润、等待时间与基尼系数
+        \EndFor
+
+        \State $f_{\text{profit}} \gets \text{Mean}(ep\_profit)$
+        \State $f_{\text{efficiency}} \gets -\text{Mean}(\text{wait\_times})$
+        \State $f_{\text{fairness}} \gets -\text{Mean}(\text{gini\_indexes})$
+        \State \Return $(f_{\text{profit}}, f_{\text{efficiency}}, f_{\text{fairness}})$
+    \end{algorithmic}
+\end{algorithm}
+
+基于这一需求，本研究采用参数共享近端策略优化多智能体实现（shared-parameter proximal policy optimization, SharedPPO）。从 CTDE 架构的角度看，它与 MAPPO 所采用的思想一致\cite{yu_surprising_2022}，并在实现上继承了 PPO 的裁剪更新机制\cite{schulman_proximal_2017}。所有司机智能体共享同一个 Actor 策略网络 $\pi_{\theta}$ 和 Critic 价值网络 $V_{\phi}$，但在执行时根据各自独特的局部观测 $s_{i,t}$ 进行分布式决策。
+
+算法采用 GAE\cite{schulman_high-dimensional_2015}来平衡方差与偏差：
+\begin{equation} \label{eq:gae_advantage} 
+\hat{A}_{t} = \sum_{l=0}^{\infty} (\gamma \lambda)^{l} \delta_{t+l},
+\end{equation} 
+其中，时序差分（temporal-difference, TD）误差 $\delta_{t} = r_{t} + \gamma V_{\phi}(s_{t+1}) - V_{\phi}(s_{t})$。
+
+策略网络的更新通过最大化裁剪（Clipped）的替代目标函数实现，并辅以价值损失与策略熵正则化项，以确保复杂供需环境下的探索能力与训练稳定性\cite{schulman_proximal_2017}，其损失函数为：
+\begin{equation} \label{eq:ppo_clip_loss} 
+L^{\text{CLIP}}(\theta) = \hat{E}_{t} \left[ \min \left( r_{t}(\theta) \hat{A}_{t}, \text{clip}(r_{t}(\theta), 1-\epsilon, 1+\epsilon) \hat{A}_{t} \right) \right] + c_{1} L^{\text{VF}} - c_{2} S[\pi_{\theta}],
+\end{equation} 
+其中，$L^{\text{VF}}$ 表示价值损失函数，$S[\pi_{\theta}]$ 表示策略熵。下层系统的训练目标是在给定的平台定价规则下，近似学习能够最大化全体司机长期折扣净收入的稳定响应策略，并将其作为对马尔可夫完美均衡的数值近似。
+
+上述 SharedPPO 提供了标准的多智能体训练框架，本文的网约车运行机制在其基础上进行了进一步扩展。具体而言，标准策略更新通常默认动作集合在各状态下可统一采样，而网约车司机的合法动作会受到路网边界、订单可得性和在线状态限制；标准 MDP 的逐步时间推进默认相邻时间步都具有决策意义，而接单和迁移动作往往跨越多个仿真步；PPO 批量更新默认采样记录都能提供有效梯度信息，而经验池中大量忙碌态或离线态并不对应真实决策节点。
+
+因此，本文将 SharedPPO 作为基础框架，并围绕动作选择、时序信用分配和批量更新三个环节进行改造：\textbf{动作空间概率掩码（Action Masking）}用于保证动作采样的物理可行性，\textbf{基于 SMDP 的异步时序差分与 GAE 截断}用于把延迟收益回传到真正的决策节点，\textbf{纯净状态采样与损失函数重构}则用于过滤非决策样本并稳定价值函数学习。
+
+\subsection{动作掩码机制}
+
+在真实的地理网格系统中，智能体的动作可行域是高度动态且受限的。例如，处于路网边界的车辆无法向越界方向移动；当局部网格内无可用订单时，司机采取接单动作亦属无效的物理违规决策。若依赖传统强化学习的惩罚机制让智能体在海量试错中自发学习这些先验的硬约束，不仅会极大浪费计算算力，甚至可能导致策略梯度在非法边界处震荡坍塌。动作掩码在 Actor 前向传播阶段的注入位置与概率重构过程如图 \ref{fig:actor_mask} 所示。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1.0\textwidth]{img/actor_mask.pdf}
+    \caption{动作掩码前向传播示意图}
+    \label{fig:actor_mask}
+\end{figure}
+
+为此，本研究在 Actor 网络的输出映射层引入了动态动作掩码机制\cite{huang_closer_2022}。该机制通过在前向传播的末端干预概率分布，从根本上阻断了无效动作的采样。设离散动作空间为 $A$，定义状态 $s_t$ 下的合法动作指示向量为 $M(s_t) \in \{0,1\}^{|A|}$。当 Actor 网络输出原始的对数几率（Logits）向量 $L = [l_1, l_2, \dots, l_{|A|}]^{T}$ 时，算法在执行 Softmax 归一化之前，对 Logits 施加如下的极小值掩盖变换：
+\begin{equation} \label{eq:action_masking}
+\tilde{l}_i = \begin{cases} 
+l_i, & \text{if } M_i(s_t) = 1 \\ 
+-\infty, & \text{if } M_i(s_t) = 0 
+\end{cases},
+\end{equation}
+
+随后，智能体在合法策略空间内的动作选择概率分布 $\pi_\theta(a_i \mid s_t)$ 被重构为：
+\begin{equation} \label{eq:masked_prob}
+\pi_\theta(a_i \mid s_t) = \frac{\exp(\tilde{l}_i)}{\sum_{j=1}^{|A|} \exp(\tilde{l}_j)},
+\end{equation}
+该机制在数学上等价于对概率测度空间进行了裁剪，确保非法动作的发生概率严格为 $0$。因此，MARL 算法能够避免将采样预算浪费在物理上不可执行的动作上，从而提升复杂空间拓扑约束下的训练稳定性与样本利用效率。
+
+\subsection{SMDP 时间跃迁建模}
+
+标准 MDP\cite{bellman_markovian_1957}建立在等距离散时间步假设之上，默认相邻时间步之间都对应一次有效决策。然而，在网约车仿真系统中，司机动作的持续时间并不相同：驻留通常只跨越一个基础时间步，而接单服务和跨区迁移往往会跨越多个时间步。在本文中，这种特性称为异步时序演进，即物理时间持续推进，但并非每一个基础时间步都对应司机重新获得决策权。这种动作具有持续时间、状态更新只在关键决策节点上发生的特性，更适合采用（semi-Markov decision process, SMDP）进行建模\cite{sutton_between_1999}。
+
+为解决这一时空错位问题，本文将下层决策模型从标准 MDP 改进为 SMDP，仅在司机真正拥有动作选择权的有效节点之间建立价值链接。这样，接单或迁移动作在持续执行期间经历的多个中间仿真步，不再被误当作多个独立决策时刻。在 SMDP 架构下，时序差分误差 $\delta_t$ 被修正为考虑真实时间跨度的形式：
+\begin{equation} \label{eq:smdp_td_error}
+\delta_t = R_{t \to t+\Delta t} + \gamma^{\Delta t} V_{\phi}(s_{t+\Delta t}) - V_{\phi}(s_t),
+\end{equation}
+其中，$R_{t \to t+\Delta t}$ 表示从司机在 $t$ 时刻作出动作到其在 $t+\Delta t$ 时刻重新获得决策权之间的累积净收益；该量既可能来自完成订单后的服务收入，也可能来自驻留补贴、迁移补贴扣除迁移成本后的净收益。$s_{t+\Delta t}$ 表示司机重新回到可决策状态时的下一有效状态；$\gamma^{\Delta t}$ 则用于体现动作持续时间越长，其未来价值折现越强。
+
+基于上述修正，算法在构建经验回放序列时，通过按单一司机轨迹执行截断回溯，重构了 GAE 的计算范式：
+\begin{equation} \label{eq:smdp_gae}
+\hat{A}_t = \delta_t + (\gamma^{\Delta t} \lambda) \hat{A}_{t+\Delta t},
+\end{equation}
+式中 $\lambda$ 为 GAE 平滑系数，$\hat{A}_{t+\Delta t}$ 仅在同一司机轨迹中的下一有效决策节点上继续递推；对于中间的忙碌态或离线态，由于司机并未真正拥有决策权，因此不再单独构造优势项。这种按有效决策节点截断的处理，是 SMDP 建模区别于标准逐步 GAE 回传的关键。由此，订单完成后的累计收益能够更准确地归因到先前的关键决策动作，价值网络也无需反复拟合大量缺乏决策意义的过渡状态，从而提升下层策略学习的稳定性与样本利用效率。
+
+
+\subsection{纯净状态采样机制}
+
+在 PPO 算法的离线参数更新阶段，由于经验回放池中不可避免地混杂了智能体处于忙碌或离线状态的冗余记录，若将这些数据一并送入神经网络进行反向传播，将严重干扰梯度更新的正确方向。
+
+为此，本研究在采样层设计了严密的布尔掩码过滤机制。设完整的经验数据集为 $D$，过滤后的纯净决策状态子集为 $D_{\text{active}} \subset D$。这里的 $D_{\text{active}}$ 特指司机处于在线且空闲、因而真正拥有动作选择权的状态样本。在计算策略梯度与价值损失时，网络仅对 $D_{\text{active}}$ 中的样本进行批量切分与计算；对于忙碌态、离线态以及仅用于时间推进的过渡记录，算法不再将其送入策略梯度更新，从而避免非决策状态污染 Actor 和 Critic 的梯度方向。
+
+同时，考虑到网约车场景中长距离、高溢价订单极易产生高额的瞬时奖励，进而引发 Critic 网络的梯度爆炸，本研究先将有效决策状态上的回报表示为
+\begin{equation}
+\hat{R}_i = \hat{A}_i + V_{\phi^-}(s_i), \qquad i \in D_{\text{active}},
+\end{equation}
+再采用具有二阶平滑特性的 Huber Loss（Smooth L1 Loss）\cite{kotz_robust_1992}重构状态价值损失函数 $L^{\text{VF}}(\phi)$：
+\begin{equation} \label{eq:huber_loss}
+L^{\text{VF}}(\phi) = \frac{1}{|D_{\text{active}}|} \sum_{i \in D_{\text{active}}} \text{Huber}(V_{\phi}(s_i), \hat{R}_i),
+\end{equation}
+其中，$\hat{R}_i$ 是由优势估计与旧价值基线 $V_{\phi^-}(s_i)$ 重构得到的价值学习目标，仅在纯净决策状态上定义。Huber 损失在小误差区间近似二次项、在大误差区间退化为线性项，因此比单纯的均方误差更能抑制极端样本带来的价值震荡。结合动态衰减的策略熵正则化项（Dynamic Entropy Regularization），优化后的 SharedPPO 算法不仅抑制了极端样本造成的价值网络震荡，还有效平衡了演化早期的全局探索广度与后期的局部收敛精度，为上层平台策略评估提供了较为稳定的下层响应基础。下层强化学习仿真、轨迹采样与多目标评估之间的交互流程如图 \ref{fig:rl_framework} 所示。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1.0\textwidth]{img/rl_framework.pdf}
+    \caption{强化学习仿真与评估流程示意图}
+    \label{fig:rl_framework}
+\end{figure}
+
+\section{博弈均衡的理论分析}
+
+\subsection{Stackelberg 近似均衡解释}
+本章构建的平台—司机互动系统属于典型的动态 Stackelberg 博弈：平台先给出定价与补贴策略，司机群体再根据当前环境状态形成响应行为\cite{von_stackelberg_market_2010}。从优化结构看，这一过程对应上层决策依赖下层响应的双层问题。由于下层策略是通过多智能体强化学习数值求解得到，上层又通过代理辅助多目标进化方法进行搜索，因此本文更适合从近似均衡求解的角度理解所得结果\cite{kleinert_survey_2021}。
+
+在给定平台策略 $\delta$ 的条件下，下层司机群体的联合策略 $\pi^{*}(\delta)$ 可被视为某种稳定响应策略的数值逼近。对于任意司机 $k$，其局部最优响应关系可表示为：
+\begin{equation} \label{eq:lower_level_nash}
+U_{k}(\pi_{k}^{*}(\delta), \pi_{-k}^{*}(\delta) \mid \delta) \ge U_{k}(\pi_{k}(\delta), \pi_{-k}^{*}(\delta) \mid \delta), \quad \forall \pi_{k} \in \Pi_{k}.
+\end{equation}
+在此基础上，上层平台搜索在多目标意义下更优的策略集合。因此，本文最终输出的不是单一解析解，而是一组面向平台利润、乘客等待时间与司机公平性的非支配策略。
+
+\subsection{下层随机博弈均衡}
+下层司机之间的竞争关系可建模为具有状态转移结构的随机博弈\cite{littman_markov_1994-1}。由于订单到达、司机位置和供需分布均随时间演化，参与者更关心的是在当前状态下采取何种动作能够带来更优的长期回报。因此，MPE 为下层动态博弈提供了更合理的稳定性解释\cite{maskin_markov_2001}。
+
+设 $V_{k}(s;\pi)$ 表示司机 $k$ 在状态 $s$ 下遵循联合策略 $\pi$ 的期望累积收益，则 MPE 的判别关系可表示为：
+\begin{equation} \label{eq:mpe_def}
+V_{k}(s; \pi_{k}^{*}, \pi_{-k}^{*}) \ge V_{k}(s; \pi_{k}, \pi_{-k}^{*}), \quad \forall s \in S, \forall k.
+\end{equation}
+在本文框架中，SharedPPO 通过集中式 Critic 提供全局优势估计，驱动各司机策略逐步收敛到某种状态依赖的稳定响应。受函数逼近、有限训练轮数与仿真随机性影响，实验所得结果实际上是对 MPE 的近似求解。
+
+\subsection{算法复杂度讨论}
+
+从复杂度角度看，算法总开销主要由三部分构成：上层 GP 进化操作、代理模型训练与预测、下层 MARL 仿真评估。若种群规模为 $N_p$，最大进化代数为 $G_{\max}$，每代真实评估次数为 $K$，单次下层真实评估的平均开销记为 $C_{\text{real}}$，则可将总时间复杂度概括为：
+\begin{equation} \label{eq:total_complexity}
+O(N_p \cdot G_{\max} \cdot d + G_{\max} \cdot K^3 + G_{\max} \cdot K \cdot C_{\text{real}}),
+\end{equation}
+其中第一项对应上层遗传规划操作，第二项反映 GPR 更新近似代价，第三项对应真实双层评估成本。在工程实践中，由于 $K \ll N_p$ 且热启动能够有效降低 $C_{\text{real}}$，因此 TL-SAMPMOGP 相比完全依赖真实评估的双层搜索框架具有更好的计算可行性；若子种群数退化为 1，则式 \eqref{eq:total_complexity} 也相应退化为单种群基线的复杂度表达。
+
+\section{动态博弈仿真实验}
+
+\subsection{实验设置}
+
+本章实验围绕四大核心问题展开：
+\begin{enumerate}
+    \item TL‑SAMPMOGP 能否在有限真实评估下提升多目标前沿质量？
+    \item 多种群协同与符号策略相较基线方法有何增益？
+    \item 自适应迁移门控能否降低评估成本并提升稳定性？
+    \item 方法在不同市场规模下的扩展性如何？
+\end{enumerate}
+
+围绕上述问题，对实验进行了如下设置：
+
+\textbf{1. 数据集预处理与特征分布}
+
+实验数据来自纽约市出租车公开运营记录\cite{new_york_city_taxi_and_limousine_commission_tlc_nodate}。预处理时，首先读取 2024 年 1 月原始订单数据，并利用纽约出租车分区（taxi zone）多边形构造 H3 六边形网格，分辨率设为 7，最终得到 277 个有效网格单元。随后，将每笔订单的上车区域与下车区域分别映射到对应 taxi zone 的几何中心，再投影到 H3 网格。基于处理后的工作日订单，按时间步长为5 分钟统计需求强度，并进一步估计起终点转移概率、平均行程距离与时长，用于构造仿真订单生成器。数据集的时空分布特征如图 \ref{fig:time_distribution}、图 \ref{fig:loc_heatmap} 所示。
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{img/SAMOGP_time_distribution.png}
+    \caption{纽约市网约车订单需求时间分布直方图}
+    \label{fig:time_distribution}
+\end{figure}
+
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{img/SAMOGP_loc_distribution.png}
+    \caption{纽约市网约车订单需求空间分布热力图}
+    \label{fig:loc_heatmap}
+\end{figure}
+
+订单需求呈现显著的早晚高峰双峰分布，空间上高度集中于曼哈顿中下游区域。上述分布特征保证了实验不是在均匀、过于理想化的需求面上进行，而是在具有明显时空异质性的真实背景上检验平台策略。
+
+\textbf{2. 仿真环境设置}
+
+实验基于 Python 3.9 搭建多智能体仿真环境，强化学习训练基于 PyTorch 框架实现，硬件环境为 CPU Intel(R) Core(TM) i7-14650HX (2.20 GHz)、图形处理器 NVIDIA GeForce RTX 5070、内存 32G。核心仿真参数设置如表 \ref{tab:sim_core_params} 所示。
+
+\begin{table}[htbp]
+    \centering
+    \caption{仿真核心参数设置}
+    \label{tab:sim_core_params}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{参数名称} & \textbf{取值} \\
+        \midrule
+        时间步长 & 5 分钟 \\
+        仿真总时长 & 24 小时（288 个时间步） \\
+        司机总数 & 400 \\
+        平台基础抽成比例 & 0.2 \\
+        起步价 & 3 美元 \\
+        里程单价 & 1.5 美元/公里 \\
+        强化学习折扣因子 & 0.99 \\
+        PPO 裁剪阈值 & 0.2 \\
+        GAE 参数 & 0.95 \\
+        SharedPPO 外层训练轮数 & 12 \\
+        每轮采样 episode 数 & 4 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+在仿真机制上，本文进一步对司机异质性、订单匹配和上下线过程进行了显式刻画。设司机状态变量 $x_{k,t}\in\{\text{idle},\text{serve},\text{offline}\}$，分别表示空闲可决策、忙碌服务中和离线不可服务三类状态，其转移可概括为
+\begin{equation}
+x_{k,t+1}=
+\begin{cases}
+\text{serve}, & x_{k,t}=\text{idle}\ \text{且司机在}t\text{时刻成功匹配订单},\\
+\text{idle}, & x_{k,t}=\text{serve}\ \text{且订单在}t+1\text{时刻完成},\\
+\text{offline}, & x_{k,t}=\text{idle}\ \text{且触发退出决策},\\
+\text{idle}, & x_{k,t}=\text{offline}\ \text{且触发重新上线决策},\\
+x_{k,t}, & \text{其他情形}.
+\end{cases}
+\end{equation}
+其中，退出与重返市场的触发概率由司机类型、累计收入、局部供需紧张度、动态价格与引导补贴共同决定。兼职司机更容易在达到阶段性收入目标后退出，全职司机则更倾向于持续在线，但会在单位活跃时长收益过低时暂时下线。
+
+对每个区域 $z$，未匹配订单池记为 $\mathcal{Q}_{z,t}$，其更新为
+\begin{equation}
+\mathcal{Q}_{z,t+1}=\left(\mathcal{Q}_{z,t}\cup \mathcal{N}_{z,t+1}\right)\setminus \mathcal{M}_{z,t}\setminus \mathcal{C}_{z,t},
+\end{equation}
+其中 $\mathcal{N}_{z,t+1}$ 为新生成订单集合，$\mathcal{M}_{z,t}$ 为当前时刻被成功匹配的订单集合，$\mathcal{C}_{z,t}$ 为因价格过高或等待过久而流失的订单集合。对空闲司机与候选订单的匹配，本文采用区域内的一对一价值匹配，其目标写为
+\begin{equation}
+\mathcal{M}_{z,t}=\arg\max_{\mathcal{M}\in\mathfrak{M}_{z,t}} \sum_{(k,o)\in\mathcal{M}}\left[r^{\text{imm}}_{k,o,t}+\gamma^{\Delta t_{k,o}}V\!\left(s_{k,t+\Delta t_{k,o}}\right)\right],
+\end{equation}
+其中 $\mathfrak{M}_{z,t}$ 表示区域 $z$ 内所有可行匹配，$r^{\text{imm}}_{k,o,t}$ 为订单带来的即时净收益，$\Delta t_{k,o}$ 为服务持续时间。上述机制共同决定了平台策略不仅影响单步订单收益，还会通过订单池积压、司机活跃率与后续供需分布对全天系统奖励产生累积影响。
+
+\textbf{3. 算法超参数设置}
+
+表 \ref{tab:algo_core_params} 列出了本章主实验采用的上层搜索核心超参数。其中，单种群基线与 TL-SAMPMOGP 共享基础 GP 操作、代理预筛和迁移门控设置；TL-SAMPMOGP 额外包含子种群数量、跨种群迁移周期和结构控制等多种群参数。
+
+\begin{table}[htbp]
+    \centering
+    \caption{算法核心超参数设置}
+    \label{tab:algo_core_params}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{超参数名称} & \textbf{取值} \\
+        \midrule
+        种群总规模 & 40 \\
+        最大进化代数 & 40 \\
+        每代真实评估次数 $K$ & 5 \\
+        交叉概率 & 0.9 \\
+        变异概率 & 0.1 \\
+        最大树深 & 4 \\
+        TL-SAMPMOGP 子种群数 & 3 \\
+        TL-SAMPMOGP 迁移周期 & 2 代 \\
+        TL-SAMPMOGP 最大树深 & 5 \\
+        TL-SAMPMOGP 缩枝变异概率 & 0.08 \\
+        TL-SAMPMOGP 结构奖励权重 & 0.45 \\
+        真实昂贵评估次数 & 240 \\
+        每代真实评估次数 & 5 \\
+        参考状态集大小 & 50 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+\textbf{4. 评价指标定义}
+
+为了评估不同算法在动态双层博弈场景中的表现，本文采用平台利润、乘客平均等待时间、司机收入基尼系数\cite{gini_measurement_1921}、帕累托前沿$HV$以及单次策略评估耗时等指标进行综合分析。注意，本文的 $HV$ 在计算前先将平台利润、负等待时间与负基尼系数统一为效用值越大越优的目标方向，并基于四类算法合并样本的公共边界做归一化。设第 $m$ 个目标在公共比较样本池上的下界与上界分别为 $\underline{J}_m,\overline{J}_m$，归一化结果记为 $\tilde{J}_m$，则有
+\begin{equation}
+\tilde{J}_m=\frac{J_m-\underline{J}_m}{\overline{J}_m-\underline{J}_m}, \qquad m\in\{1,2,3\}.
+\end{equation}
+在完成目标方向统一与归一化后，三维目标向量被映射到 $[0,1]^3$ 并以参考点 $[0,0,0]$ 计算超体积。通过这种归一化的方式，用于保证跨算法比较的可比性，并避免原始目标空间中不同量纲对超体积大小的放大效应。
+
+\subsection{对比实验分析}
+% 若移除多种群协同、仅保留一个种群，则得到后文实验中的单种群对比基线，即集成迁移学习的代理辅助单种群多目标遗传规划算法（transfer-learning-assisted surrogate-assisted single-population multi-objective genetic programming algorithm, TL-SAMOGP）；该版本主要用于检验多种群机制带来的增益。
+
+实验设置多类对比算法，并按上层策略的表达空间与搜索机制进行区分：
+
+\begin{enumerate}[label=\textbf{(\arabic*)}]
+    \item \textbf{集成迁移学习的代理辅助多目标差分进化算法（transfer-learning-assisted surrogate-assisted multi-objective differential evolution, TL-SAMODE）}。该方法对应固定参数公式搜索，其搜索对象是预设公式中的连续参数，用于检验固定参数公式空间能否覆盖有效的平台运营规则。
+
+    \item \textbf{集成迁移学习的代理辅助单种群多目标遗传规划算法（transfer-learning-assisted surrogate-assisted single-population multi-objective genetic programming algorithm, TL-SAMOGP）}。该方法作为 TL-SAMPMOGP 的单种群版本，保留符号策略表示与代理辅助预筛机制，但不使用多目标子种群协同，用于单独考察多种群机制带来的增益。
+
+    \item \textbf{TL-SAMPMOGP}。该方法由表 \ref{tab:tl_sampmogp_overview} 所列的核心方法模块和辅助模块共同构成。相较于单种群基线 TL-SAMOGP，其关键增量在于多种群协同、基于行为特征的 QD 档案以及结构控制机制，用于检验这些机制能否进一步提升综合前沿质量、搜索稳定性与规则可解释性。
+
+    \item \textbf{上层近端策略优化方法（upper-level proximal policy optimization, Upper-PPO）}。该方法将上层平台视为可训练策略，直接在参数化策略空间中学习定价与补贴规则，用于检验直接上层策略学习在相同真实评估预算下的表现。Upper-PPO 的设计参考双侧深度强化学习框架中平台作为监督智能体、司机作为响应智能体的处理方式\cite{xie_two-sided_2023}。在该基线中，上层平台智能体以搜索进度、历史策略表现、上一轮目标向量和偏好向量为状态，Actor 网络输出连续动作，并进一步映射为定价与补贴策略参数。Upper-PPO 采用偏好条件化的标量化奖励来近似多目标优化，每次采取动作后，系统调用下层 SharedPPO 仿真得到三维目标向量 $F(\delta)=(J_1,J_2,J_3)$，并将该真实评估结果反馈给上层 PPO。
+\end{enumerate}
+
+上述四类方法分别对应固定参数公式搜索、单种群符号策略进化、多种群符号策略进化和直接上层策略学习。后续比较主要用于验证两个问题：其一，符号表达式相较固定参数公式是否具有更强的规则表达能力；其二，代理辅助、多种群协同与迁移热启动是否能够在昂贵双层评估条件下提升帕累托前沿质量。
+
+
+为保证比较公平，四类方法共享相同的仿真环境、相同的目标定义、相同的日内仿真时长以及相同的真实评估次数，并进行了10次独立重复实验进行验证。注意，表 \ref{tab:metric_results} 中给出了各算法的最终非支配解集中在利润、等待时间与公平性三个维度上的最好单项结果，但并不意味着同一条平台策略能够同时达到这三个值。因此，本节优先依据 $HV$ 与收敛曲线判断综合表现，再结合单项目标极值讨论不同方法的搜索偏好。
+
+\begin{figure}[htbp]
+    \centering
+    \subfloat[平台利润最优值曲线]{
+        \includegraphics[width=0.48\textwidth]{../../upper_exp_results_compare/comparison_best_profit_curve.png}
+    }
+    \hfill
+    \subfloat[平均等待时间最优值曲线]{
+        \includegraphics[width=0.48\textwidth]{../../upper_exp_results_compare/comparison_best_efficiency_curve.png}
+    }
+
+    \vspace{0.8em}
+
+    \subfloat[收入公平性最优值曲线]{
+        \includegraphics[width=0.48\textwidth]{../../upper_exp_results_compare/comparison_best_fairness_curve.png}
+    }
+    \hfill
+    \subfloat[Pareto 解集规模曲线]{
+        \includegraphics[width=0.48\textwidth]{../../upper_exp_results_compare/comparison_pareto_size_curve.png}
+    }
+
+    \vspace{0.8em}
+
+    \subfloat[超体积指标曲线]{
+        \includegraphics[width=0.62\textwidth]{../../upper_exp_results_compare/comparison_hypervolume_curve.png}
+    }
+    \caption{多目标优化算法收敛过程与 Pareto 解集质量对比图}
+    \label{fig:SAMOGP_curve}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \caption{不同算法帕累托解集质量与单目标极值对比（$n=10$，均值 $\pm$ 标准差）}
+    \label{tab:metric_results}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{算法} & \textbf{HV值} & \textbf{最优平台利润} & \textbf{最小平均等待时间} & \textbf{最小收入基尼系数} \\
+        \midrule
+        \textbf{TL-SAMPMOGP} & $\bm{0.9365 \pm 0.0816}$ & $29036.79 \pm 17694.05$ & \bm{$1.0486 \pm 0.1137$} & $\bm{0.3504 \pm 0.0778}$ \\
+        TL-SAMOGP & $0.8802 \pm 0.1383$ & $\bm{48947.73 \pm 17464.30}$ & $1.3386 \pm 0.5868$ & $0.5389 \pm 0.0350$ \\
+        TL-SAMODE & $0.8646 \pm 0.0928$ & $11457.85 \pm 4952.98$ & $1.9145 \pm 0.0470$ & $0.7363 \pm 0.0357$ \\
+        Upper-PPO  & $0.6624 \pm 0.0335$ & $10897.44 \pm 3940.27$ & $1.8865 \pm 0.0539$ & $0.6993 \pm 0.0637$ \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+观察 $HV$ 指标和收敛曲线，TL-SAMPMOGP 取得了最高的平均归一化超体积，单种群基线 TL-SAMOGP 位居第二。图 \ref{fig:SAMOGP_curve} 中的超体积曲线也显示，TL-SAMPMOGP 更早进入高质量区域，后期波动相对更小，说明其获得的非支配解集不仅覆盖范围更大，而且不同目标方向上的分布更均衡。
+
+单项目标上的实验结果，表明了不同算法具有不同的搜索偏向。单种群基线 TL-SAMOGP 保留了最高的平台利润极值，而 TL-SAMPMOGP 在最小平均等待时间和最小收入基尼系数与其他对比算法表现最优，体现出更好的服务质量与司机收入公平性。这说明 TL-SAMPMOGP 的 $HV$ 优势不只是某一个单项指标偶然偏高，而是在保持较强利润能力的同时，进一步改善了等待时间与公平性两项关键指标。
+
+TL-SAMODE 的综合表现弱于两类 GP 方法，说明当上层策略被限制在固定参数公式空间内时，即使使用代理辅助，仍难以完整表达时空定价与补贴的非线性规律。Upper-PPO 的结果则表明，在缺少代理预筛、显式 Pareto 维护和结构化策略表示时，直接进行上层策略学习很难在相同预算下得到质量接近的多目标解集。实验结果表明，相较于固定参数公式和直接策略学习，符号策略表示与代理辅助多目标搜索的结合更适合当前动态双层平台优化问题。
+
+为评估各算法在未知测试环境下的表现，本文进一步进行了测试评估。该实验对各算法在训练阶段得到的 Pareto 策略进行离线重评估，并使用10个未参与训练的随机种子重新生成测试环境，分别重新执行一次下层 SharedPPO 响应训练与仿真评估。表 \ref{tab:test_seed_full} 给出了各个算法在测试环境上的汇总结果。
+
+\begin{table}[htbp]
+    \centering
+    \caption{不同算法在测试环境上的表现（$n=10$，均值 $\pm$ 标准差）}
+    \label{tab:test_seed_full}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{算法} & \textbf{测试 HV} & \textbf{测试平台利润} & \textbf{平均等待时间} & \textbf{收入基尼系数} \\
+        \midrule
+        TL-SAMPMOGP &$\bm{0.6073 \pm 0.0972}$  & $\bm{6252.96 \pm 4093.79}$ & $\bm{1.9046 \pm 0.0404}$ & $\bm{0.5784 \pm 0.0694}$ \\
+        TL-SAMOGP & $0.5861 \pm 0.1226$ & $6033.48 \pm 1601.45$ & $2.1471 \pm 0.1849$ & $0.6538 \pm 0.0989$ \\
+        TL-SAMODE & $0.5279 \pm 0.2742$ & $2805.98 \pm 10676.06$ & $1.9096 \pm 0.0386$ & $0.6045 \pm 0.0732$ \\
+        Upper-PPO &$0.4284 \pm 0.1977$  & $-11706.33 \pm 25627.60$ &$2.3336 \pm 0.5399$ &$0.5914 \pm 0.0583$ \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+测试结果表明，TL-SAMPMOGP 在新环境中仍保持了相对优势，但其 $HV$、平台利润、等待时间和收入公平性均较训练阶段出现不同程度退化，说明该方法具有一定泛化能力，但稳健性仍有提升空间。与训练结果相比，TL-SAMPMOGP 和 TL-SAMOGP 的相对排名总体保持稳定，而 Upper-PPO 在测试集合上出现较大的负利润波动，说明其标量化上层奖励在新的需求环境下更容易偏向降低等待时间或提升公平性的方向。整体来看，测试环境中相对优势仍然存在，但绝对性能对需求扰动依然敏感。
+
+% 从规则可解释性看，TL-SAMPMOGP 的另一个优势在于输出的策略树更容易对应到清晰的运营逻辑。由于基于行为特征的 QD 档案按行为特征向量组织候选体，保留下来的代表性策略通常能够落在若干稳定的规则家族中；再配合结构压缩与缩枝变异，最终树深和活跃变量数量也更容易控制在正文可解释的范围内。因此，TL-SAMPMOGP 的改进不仅体现在归一化 $HV$ 或 Pareto 规模上，也体现在后续规则分析的可读性上。
+
+\subsection{消融实验分析}
+
+本节消融实验主要研究自适应迁移门控在当前双层框架中是否具有独立贡献，在保持上层 GPR+EHVI 搜索框架不变的前提下比较不同门控变体。基准对照组为完全禁用迁移的 NoTransfer，所有变体均采用 10 次独立重复实验统计性能，对应定义如下：
+
+\begin{enumerate}
+\item FullGate：完整自适应迁移门控，包含相似性判别、源策略质量评估、可靠性反馈与部分参数混合（本文算法）；
+\item HardWarmStart：仅保留基于距离阈值的硬热启动；
+\item NoTransfer：无迁移冷启动；
+\item NoQuality：保留相似性判别与可靠性反馈，但移除源策略质量项；
+\item NoReliability：保留相似性判别与质量项，但移除可靠性反馈。
+\end{enumerate}
+
+图 \ref{fig:SAMOGP_ablation} 给出了五种变体的 $HV$ 收敛曲线，表 \ref{tab:ablation_results} 汇总了关键量化指标。各指标定义如下：
+
+\begin{enumerate}[label=\textbf{(\arabic*)}]
+    \item \textbf{热启动率}：
+    \[
+    \frac{N_{\mathrm{ws}}}{N},
+    \]
+    其中$N$表示总真实评估次数，$N_{\mathrm{ws}}$表示采用热启动的评估次数。该指标用于衡量历史知识被实际采用的频率。
+
+    \item \textbf{平均门控分数}：
+    \[
+    \frac{1}{N}\sum_{i=1}^{N} g_i,
+    \]
+    其中 $g_i$ 表示第 $i$ 次真实评估的迁移门控分数。该指标用于衡量门控机制整体上对历史知识的接受倾向。
+
+    \item \textbf{平均兼容性}：
+    \[
+    \frac{1}{N_{\mathrm{ws}}}\sum_{i\in\mathcal{I}_{\mathrm{ws}}} c_i,
+    \]
+    其中 $\mathcal{I}_{\mathrm{ws}}$ 表示执行热启动的评估集合。该指标用于衡量已采用历史知识与目标任务之间的匹配程度。
+
+    \item \textbf{负迁移率}：定义为执行热启动样本中满足 $c_i<0.6$ 的比例，用于衡量错误迁移的发生频率。
+\end{enumerate}
+
+
+
+\begin{figure}[htbp]
+    \centering
+    \subfloat[FullGate]{
+        \includegraphics[width=0.31\textwidth]{img/upper_exp_ablations/FullGate/TL-SAMOGP/hypervolume_curve.png}
+    }
+    \hfill
+    \subfloat[HardWarmStart]{
+        \includegraphics[width=0.31\textwidth]{img/upper_exp_ablations/HardWarmStart/TL-SAMOGP/hypervolume_curve.png}
+    }
+    \hfill
+    \subfloat[NoTransfer]{
+        \includegraphics[width=0.31\textwidth]{img/upper_exp_ablations/NoTransfer/TL-SAMOGP/hypervolume_curve.png}
+    }
+
+    \vspace{0.8em}
+
+    \subfloat[NoQuality]{
+        \includegraphics[width=0.31\textwidth]{img/upper_exp_ablations/NoQuality/TL-SAMOGP/hypervolume_curve.png}
+    }
+    \hfill
+    \subfloat[NoReliability]{
+        \includegraphics[width=0.31\textwidth]{img/upper_exp_ablations/NoReliability/TL-SAMOGP/hypervolume_curve.png}
+    }
+    \caption{不同迁移门控变体的 $HV$ 收敛曲线}
+    \label{fig:SAMOGP_ablation}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \caption{自适应迁移门控消融实验结果对比（$n=10$，均值 $\pm$ 标准差）}
+    \label{tab:ablation_results}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lcccccc}
+        \toprule
+        \textbf{方法} & \textbf{HV} & \textbf{热启动率} & \textbf{平均门控分数} & \textbf{平均兼容性} & \textbf{负迁移率} & \textbf{累计评估耗时/s} \\
+        \midrule
+        \textbf{FullGate} & $\bm{0.9805 \pm 0.0070}$ & $0.7194 \pm 0.0482$ & $0.6596 \pm 0.0502$ & $\bm{0.9094 \pm 0.0146}$ & $\bm{0.19\%}$ & $\bm{5627.9 \pm 1124.5}$ \\
+        HardWarmStart & $0.8923 \pm 0.0773$ & $\bm{0.7417 \pm 0.0445}$ & $\bm{0.7417 \pm 0.0445}$ & $0.9041 \pm 0.0050$ & $1.12\%$ & $6300.2 \pm 1129.5$ \\
+        NoTransfer & $0.7611 \pm 0.0837$ & -- & -- & -- & -- & $6649.6 \pm 1447.0$ \\
+        NoQuality & $0.8519 \pm 0.1041$ & $0.7264 \pm 0.0052$ & $0.6820 \pm 0.0165$ & $0.9053 \pm 0.0063$ & $0.96\%$ & $5990.9 \pm 1328.9$ \\
+        NoReliability & $0.8141 \pm 0.1863$ & $0.6347 \pm 0.1801$ & $0.6021 \pm 0.1739$ & $0.9055 \pm 0.0132$ & $0.66\%$ & $5665.4 \pm 1256.5$ \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+图 \ref{fig:SAMOGP_ablation}与表 \ref{tab:ablation_results}表明，FullGate 在 $HV$、兼容性、负迁移率和耗时上整体最优。这说明提高迁移效率的关键不在于单纯提高热启动次数，而在于能够判断哪些历史知识值得复用。
+
+与之相比，HardWarmStart 的热启动率更高，但综合 HV 反而下降。这意味着在双层昂贵评估问题中，迁移得更多并不等价于搜索得更好。如果只依据距离阈值粗略复用历史参数，而不进一步考察源策略质量和历史可靠性，那么热启动更可能把下层训练牵引到局部区域，削弱上层非支配解集的均衡性。
+
+对于 NoTransfer 变体，由于不存在热启动样本，故表 \ref{tab:ablation_results}不提供其热启动率、平均门控分数、平均兼容性和负迁移率。NoTransfer 的HV结果验证了迁移机制本身的必要性。完全取消热启动后，下层训练需要反复从基础参数出发，导致有限真实评估预算难以形成足够稳定和高质量的反馈。
+
+NoQuality 与 NoReliability 的比较进一步揭示了门控内部各组成部分的分工。NoQuality 表明，仅凭相似性并不足以保证迁移有效，因为相似策略中仍可能包含质量较差的历史样本；NoReliability 则表明，可靠性反馈的主要作用不是提升单次最优值，而是抑制跨环境的波动，降低历史知识反复误导搜索的概率。因此，相似性筛选 + 质量评估 + 可靠性反馈三种机制组合，能够在保证迁移效率的同时，最大程度地提升迁移门控的效果。
+
+\subsection{规模扩展性分析}
+
+为考察所提方法在不同市场规模下的适用性，本文进一步分析不同司机规模下的平台最优利润变化趋势，结果如图 \ref{fig:SAMOGP_scalability} 所示。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{img/SAMOGP_scalability.png}
+    \caption{不同司机规模下平台利润变化曲线}
+    \label{fig:SAMOGP_scalability}
+\end{figure}
+
+平台利润随司机规模增加而上升，但增长速度并非线性。在订单供给不足阶段，新增司机能够直接缓解高峰缺口，订单完成率和等待时间都会同步改善，因此利润增长较快。随着订单供给继续增加，新增运力更容易转化为空驶和区域闲置，其边际贡献下降，利润曲线随之出现明显的边际收益递减。
+
+这一结果说明，本文框架在运力扩大时仍能通过区域差异化定价和供给引导，维持较好的供需吸收能力，支持 TL-SAMPMOGP 在同一城市、同一需求分布下对规模变化具有一定适应性。
+
+\subsection{策略可视化分析}
+
+本文从 TL-SAMPMOGP 的 Pareto 解集中选取两类代表性策略进行可视化分析。一类为\textbf{平台收益导向策略}，即平台利润较高的代表解。另一类为\textbf{综合权衡导向策略}，即在利润、等待时间与公平性之间保持较好综合权衡的代表解。对两类策略，均选取凌晨低谷 04:10、早高峰启动 06:40、早高峰峰值 08:05、午间平峰 12:30、晚高峰 18:20 和夜间回落 23:20 六个代表性时刻，展示其定价空间分布。
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{img/tl_sampmogp_pricing_timeslices_HV.png}
+    \caption{综合权衡导向策略在不同时刻的定价空间分布}
+    \label{fig:SAMOGP_pricing_timeslices_hv}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{img/tl_sampmogp_pricing_timeslices_profit.png}
+    \caption{平台收益导向策略在不同时刻的定价空间分布}
+    \label{fig:SAMOGP_pricing_timeslices_profit}
+\end{figure}
+
+综合权衡导向策略在各时刻的定价空间分布如图 \ref{fig:SAMOGP_pricing_timeslices_hv} 所示。可以看出，该策略在全天不同时段都保持着稳定且清晰的区域价差。凌晨 04:10 需求低迷时，绝大多数区域定价较低，仅在少量订单相对集中的区域小幅上浮。进入 06:40 至 08:05 早高峰时段，高价区域明显增多，由点状零散分布逐步向连片区域扩展。这说明策略会在需求快速上升阶段扩大价格调节的覆盖范围，引导司机向需求密集区域聚集。午间 12:30 平峰期，整体定价水平有所回落。18:20 晚高峰及 23:20 夜间回落期，核心区域依旧维持适度高价，表明该策略并非只在短时高峰提价，而是全天根据供需状态持续、平稳地调整价格。
+
+平台收益导向策略的定价空间分布如图 \ref{fig:SAMOGP_pricing_timeslices_profit} 所示。与综合权衡策略不同，该策略的价格调节更聚焦于少数高收益核心区域。早高峰 06:40 与 08:05 期间，高价区域高度集中在少量订单最密集的位置，空间覆盖范围明显小于综合权衡导向策略。到午间及夜间，多数区域价格快速回落至基准水平，仅保留少数区域显著加价。这说明该策略更倾向于将加价资源集中在能直接提升平台收益的热点区域，而非在大范围空间内兼顾供需平衡。
+
+两类策略的对比结果表明，TL-SAMPMOGP 输出的非支配解能体现不同运营偏好的不同定价逻辑。综合权衡导向策略更注重系统整体效果，在平台利润、乘客等待时间与司机收入公平性之间做均衡取舍，因此定价覆盖范围更广、区域变化更平缓。平台收益导向策略更聚焦利润最大化，价格调整更集中，体现出明显的局部收益优先特征。以上结果说明，当平台优化目标从单一利润拓展为平台利润、乘客等待时间与司机收入公平性的综合权衡时，定价规则会从局部集中加价转向更广覆盖、更平稳调节的动态定价模式。
+
+\subsection{定价规则分析}
+为了进一步理解 GP 搜索得到的符号规则，本文以下文所示的帕累托前沿中的一条代表策略为例进行分析。该策略对应的两棵子树分别为
+\begin{equation}
+\alpha=add(add(n_o,\tanh(t)), \tanh(add(n_o,\tanh(n_o)))),
+\end{equation}
+\begin{equation}
+\beta=mul(mul(t,\cos(t)), mul(mul(t,\cos(sd)), mul(\log(n_o), \cos(\cos(t))))).
+\end{equation}
+其中，加价子树 $\alpha$ 以订单负载 $n_o$ 为核心变量，并通过 $\tanh(t)$ 注入较弱的时段调节项，说明该策略会在订单密度升高时主动提高定价系数。其逻辑可概括为：订单越密集，区域价格越高，并在高峰时段进一步抬升。该结构已经明确体现出对空间需求强度的响应。
+
+补贴子树 $\beta$ 则同时耦合了时段变量 $t$、局部供需比 $sd$ 与订单规模 $\log(n_o)$。从规则含义上看，该规则不再对所有区域发放统一补贴，而是将补贴强度设计成时间项、局部供需比和订单规模项的乘积结构：当订单规模较大时，平台有更强动机提供引导补贴；而 $\cos(sd)$ 项会对极端供需比状态进行压缩，使补贴不会简单地沿某一方向爆炸式增长。这说明 TL-SAMPMOGP 在保持较高 $HV$ 的同时，已经能够学出同时依赖空间与时间状态的补贴规则。
+
+为了更系统地说明多种群协同对 GP 结构的影响，表 \ref{tab:gp_rule_structures} 汇总了 TL-SAMPMOGP 在利润、效率、公平与均衡四类偏向下的代表性策略结构，并列入单种群基线 TL-SAMOGP 作为参照。表中价格树与补贴树均采用 GP 的前缀表达式表示，仅保留前 2--3 层结构便于阅读。当完整表达式过长时，以 ``...'' 表示后续嵌套部分。
+
+\begin{table}[htbp]
+    \centering
+    \caption{TL-SAMPMOGP 与单种群基线在不同目标偏向下的代表性 GP 树结构}
+    \label{tab:gp_rule_structures}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.15}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{p{2.5cm} p{1.2cm} p{3.8cm} p{3.8cm}}
+        \toprule
+        \textbf{算法} & \textbf{目标偏向} & \textbf{价格树 $\alpha$ 结构} & \textbf{补贴树 $\beta$ 结构} \\
+        \midrule
+        TL-SAMOGP & 利润偏向 & add(max(sd, sub(2.5649, max(...))), 2.5649) & log(add(no, sin(nd))) \\
+        TL-SAMOGP & 效率偏向 & add(max(sd, sub(max(sd, sub(min(2.4217, nd), max(t, -2.8416))), max(...))), 2.5649) & sqrt(max(sqrt(add(no, max(log(add(nd, sin(nd))), no))), log(nd))) \\
+        TL-SAMOGP & 公平偏向 & tanh(sub(log(sd), div(log(sd), sub(t, cos(t))))) & min(div(tanh(div(sin(-2.4215), sin(sin(min(...))))), -2.4215), sqrt(-1.3874))\\
+        TL-SAMOGP & 均衡偏向 & add(max(sd, sub(2.5649, max(...))), 2.5649) & sqrt(max(sqrt(add(no, max(log(add(nd, sin(nd))), no))), log(nd))) \\
+        \midrule
+        TL-SAMPMOGP & 利润偏向 & add(add(no, tanh(t)), tanh(add(no, tanh(no)))) & mul(mul(t, cos(t)), mul(mul(t, cos(sd)), mul(log(no), cos(cos(t))))) \\
+        TL-SAMPMOGP & 效率偏向 & add(no, tanh(add(no, tanh(no)))) & mul(cos(cos(no)), cos(sqrt(nd))) \\
+        TL-SAMPMOGP & 公平偏向 & add(no, tanh(add(no, tanh(no)))) & mul(cos(cos(no)), cos(sqrt(nd))) \\
+        TL-SAMPMOGP & 均衡偏向 & add(add(no, tanh(add(no, tanh(sd)))), tanh(tanh(add(no, tanh(no))))) & mul(cos(cos(t)), cos(mul(cos(sqrt(nd)), div(-2.8699, sub(sd, no))))) \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+表 \ref{tab:gp_rule_structures} 可以进一步表明，多种群机制可以改善规则结构的可读性和目标覆盖的均衡性。作为单种群参照，TL-SAMOGP 在利润和效率偏向下更容易形成深层嵌套的复杂树结构，这有利于挖掘局部高利润极值，但会削弱公式可读性；TL-SAMPMOGP 则通过受控树搜索、多种群协同与空间感知修复，将代表性策略控制在浅层结构内，使价格树和补贴树都具有良好可读性。
+
+\section{本章小结}
+本章实验围绕昂贵双层评估下如何构造高质量平台策略这一问题，对第四章方法进行了分层验证。现有主对比结果表明，在当前数据配置下，TL-SAMPMOGP 在综合前沿质量上呈现出更优趋势。与单种群基线相比，其主要优势不是单一目标上的绝对优势，而是能够形成平台利润、乘客等待时间与司机收入公平性之间更均衡的非支配解集结构。
+
+消融实验进一步说明，自适应迁移门控在当前框架中具有实质作用：热启动并非越频繁越好，关键在于能否通过相似性、质量和可靠性共同筛选出真正可复用的历史知识。规模扩展实验则表明，方法在同一数据分布下对运力规模变化具有一定适应性。在当前仿真环境和有限预算下，代理辅助、多种群协同与自适应迁移的组合有助于提高动态双层平台优化的样本效率和前沿质量。

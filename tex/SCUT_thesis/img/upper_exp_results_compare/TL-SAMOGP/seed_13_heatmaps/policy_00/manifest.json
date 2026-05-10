@@ -1,0 +1,404 @@
+{
+  "artifact_path": "upper_exp_results_compare/TL-SAMOGP/artifacts/seed_13_pareto.json",
+  "policy_id": "policy_00",
+  "policy_index": 0,
+  "policy_seed": 13001,
+  "artifact_seed": 13,
+  "simulator_path": "generator/simulator_driver_nums=400_hex_scaling=0.017031373249357308_weekday.pkl",
+  "eval_episodes": 1,
+  "capture_interval": 10,
+  "morning_window": [
+    72,
+    120
+  ],
+  "morning_peak_step": 97,
+  "morning_peak_clock_time": "08:05",
+  "saved_fitness": [
+    66536.190333,
+    -1.028645,
+    -0.649287
+  ],
+  "retrained_fitness": [
+    10724.227999,
+    -1.974328,
+    -0.7584
+  ],
+  "rollout_metrics": {
+    "profit": 989.2936974384951,
+    "completion_rate": 0.00911884230259502,
+    "avg_wait_time": 2.040638318961245,
+    "gini": 0.9391219057939075
+  },
+  "formulas": {
+    "surge": "add(max(sd, sub(max(sd, sub(min(2.4217, nd), max(0.5539, t))), mul(max(t, -2.8416), mul(sd, mul(div(0.3041, tanh(cos(mul(sd, sqrt(t))))), sqrt(sin(sd))))))), 2.5649)",
+    "subsidy": "log(no)"
+  },
+  "output_files": [
+    "coefficients_t_000.csv",
+    "pricing_t_000.png",
+    "subsidy_t_000.png",
+    "coefficients_t_010.csv",
+    "pricing_t_010.png",
+    "subsidy_t_010.png",
+    "coefficients_t_020.csv",
+    "pricing_t_020.png",
+    "subsidy_t_020.png",
+    "coefficients_t_030.csv",
+    "pricing_t_030.png",
+    "subsidy_t_030.png",
+    "coefficients_t_040.csv",
+    "pricing_t_040.png",
+    "subsidy_t_040.png",
+    "coefficients_t_050.csv",
+    "pricing_t_050.png",
+    "subsidy_t_050.png",
+    "coefficients_t_060.csv",
+    "pricing_t_060.png",
+    "subsidy_t_060.png",
+    "coefficients_t_070.csv",
+    "pricing_t_070.png",
+    "subsidy_t_070.png",
+    "coefficients_t_080.csv",
+    "pricing_t_080.png",
+    "subsidy_t_080.png",
+    "coefficients_t_090.csv",
+    "pricing_t_090.png",
+    "subsidy_t_090.png",
+    "coefficients_t_097.csv",
+    "pricing_t_097.png",
+    "subsidy_t_097.png",
+    "coefficients_t_100.csv",
+    "pricing_t_100.png",
+    "subsidy_t_100.png",
+    "coefficients_t_110.csv",
+    "pricing_t_110.png",
+    "subsidy_t_110.png",
+    "coefficients_t_120.csv",
+    "pricing_t_120.png",
+    "subsidy_t_120.png",
+    "coefficients_t_130.csv",
+    "pricing_t_130.png",
+    "subsidy_t_130.png",
+    "coefficients_t_140.csv",
+    "pricing_t_140.png",
+    "subsidy_t_140.png",
+    "coefficients_t_150.csv",
+    "pricing_t_150.png",
+    "subsidy_t_150.png",
+    "coefficients_t_160.csv",
+    "pricing_t_160.png",
+    "subsidy_t_160.png",
+    "coefficients_t_170.csv",
+    "pricing_t_170.png",
+    "subsidy_t_170.png",
+    "coefficients_t_180.csv",
+    "pricing_t_180.png",
+    "subsidy_t_180.png",
+    "coefficients_t_190.csv",
+    "pricing_t_190.png",
+    "subsidy_t_190.png",
+    "coefficients_t_200.csv",
+    "pricing_t_200.png",
+    "subsidy_t_200.png",
+    "coefficients_t_210.csv",
+    "pricing_t_210.png",
+    "subsidy_t_210.png",
+    "coefficients_t_220.csv",
+    "pricing_t_220.png",
+    "subsidy_t_220.png",
+    "coefficients_t_230.csv",
+    "pricing_t_230.png",
+    "subsidy_t_230.png",
+    "coefficients_t_240.csv",
+    "pricing_t_240.png",
+    "subsidy_t_240.png",
+    "coefficients_t_250.csv",
+    "pricing_t_250.png",
+    "subsidy_t_250.png",
+    "coefficients_t_260.csv",
+    "pricing_t_260.png",
+    "subsidy_t_260.png",
+    "coefficients_t_270.csv",
+    "pricing_t_270.png",
+    "subsidy_t_270.png",
+    "coefficients_t_280.csv",
+    "pricing_t_280.png",
+    "subsidy_t_280.png",
+    "time_series_coefficients.csv",
+    "morning_peak_summary_t_097.png",
+    "manifest.json",
+    "manifest.csv"
+  ],
+  "snapshot_outputs": [
+    {
+      "step": 0,
+      "clock_time": "00:00",
+      "files": {
+        "csv": "coefficients_t_000.csv",
+        "pricing_png": "pricing_t_000.png",
+        "subsidy_png": "subsidy_t_000.png"
+      }
+    },
+    {
+      "step": 10,
+      "clock_time": "00:50",
+      "files": {
+        "csv": "coefficients_t_010.csv",
+        "pricing_png": "pricing_t_010.png",
+        "subsidy_png": "subsidy_t_010.png"
+      }
+    },
+    {
+      "step": 20,
+      "clock_time": "01:40",
+      "files": {
+        "csv": "coefficients_t_020.csv",
+        "pricing_png": "pricing_t_020.png",
+        "subsidy_png": "subsidy_t_020.png"
+      }
+    },
+    {
+      "step": 30,
+      "clock_time": "02:30",
+      "files": {
+        "csv": "coefficients_t_030.csv",
+        "pricing_png": "pricing_t_030.png",
+        "subsidy_png": "subsidy_t_030.png"
+      }
+    },
+    {
+      "step": 40,
+      "clock_time": "03:20",
+      "files": {
+        "csv": "coefficients_t_040.csv",
+        "pricing_png": "pricing_t_040.png",
+        "subsidy_png": "subsidy_t_040.png"
+      }
+    },
+    {
+      "step": 50,
+      "clock_time": "04:10",
+      "files": {
+        "csv": "coefficients_t_050.csv",
+        "pricing_png": "pricing_t_050.png",
+        "subsidy_png": "subsidy_t_050.png"
+      }
+    },
+    {
+      "step": 60,
+      "clock_time": "05:00",
+      "files": {
+        "csv": "coefficients_t_060.csv",
+        "pricing_png": "pricing_t_060.png",
+        "subsidy_png": "subsidy_t_060.png"
+      }
+    },
+    {
+      "step": 70,
+      "clock_time": "05:50",
+      "files": {
+        "csv": "coefficients_t_070.csv",
+        "pricing_png": "pricing_t_070.png",
+        "subsidy_png": "subsidy_t_070.png"
+      }
+    },
+    {
+      "step": 80,
+      "clock_time": "06:40",
+      "files": {
+        "csv": "coefficients_t_080.csv",
+        "pricing_png": "pricing_t_080.png",
+        "subsidy_png": "subsidy_t_080.png"
+      }
+    },
+    {
+      "step": 90,
+      "clock_time": "07:30",
+      "files": {
+        "csv": "coefficients_t_090.csv",
+        "pricing_png": "pricing_t_090.png",
+        "subsidy_png": "subsidy_t_090.png"
+      }
+    },
+    {
+      "step": 97,
+      "clock_time": "08:05",
+      "files": {
+        "csv": "coefficients_t_097.csv",
+        "pricing_png": "pricing_t_097.png",
+        "subsidy_png": "subsidy_t_097.png"
+      }
+    },
+    {
+      "step": 100,
+      "clock_time": "08:20",
+      "files": {
+        "csv": "coefficients_t_100.csv",
+        "pricing_png": "pricing_t_100.png",
+        "subsidy_png": "subsidy_t_100.png"
+      }
+    },
+    {
+      "step": 110,
+      "clock_time": "09:10",
+      "files": {
+        "csv": "coefficients_t_110.csv",
+        "pricing_png": "pricing_t_110.png",
+        "subsidy_png": "subsidy_t_110.png"
+      }
+    },
+    {
+      "step": 120,
+      "clock_time": "10:00",
+      "files": {
+        "csv": "coefficients_t_120.csv",
+        "pricing_png": "pricing_t_120.png",
+        "subsidy_png": "subsidy_t_120.png"
+      }
+    },
+    {
+      "step": 130,
+      "clock_time": "10:50",
+      "files": {
+        "csv": "coefficients_t_130.csv",
+        "pricing_png": "pricing_t_130.png",
+        "subsidy_png": "subsidy_t_130.png"
+      }
+    },
+    {
+      "step": 140,
+      "clock_time": "11:40",
+      "files": {
+        "csv": "coefficients_t_140.csv",
+        "pricing_png": "pricing_t_140.png",
+        "subsidy_png": "subsidy_t_140.png"
+      }
+    },
+    {
+      "step": 150,
+      "clock_time": "12:30",
+      "files": {
+        "csv": "coefficients_t_150.csv",
+        "pricing_png": "pricing_t_150.png",
+        "subsidy_png": "subsidy_t_150.png"
+      }
+    },
+    {
+      "step": 160,
+      "clock_time": "13:20",
+      "files": {
+        "csv": "coefficients_t_160.csv",
+        "pricing_png": "pricing_t_160.png",
+        "subsidy_png": "subsidy_t_160.png"
+      }
+    },
+    {
+      "step": 170,
+      "clock_time": "14:10",
+      "files": {
+        "csv": "coefficients_t_170.csv",
+        "pricing_png": "pricing_t_170.png",
+        "subsidy_png": "subsidy_t_170.png"
+      }
+    },
+    {
+      "step": 180,
+      "clock_time": "15:00",
+      "files": {
+        "csv": "coefficients_t_180.csv",
+        "pricing_png": "pricing_t_180.png",
+        "subsidy_png": "subsidy_t_180.png"
+      }
+    },
+    {
+      "step": 190,
+      "clock_time": "15:50",
+      "files": {
+        "csv": "coefficients_t_190.csv",
+        "pricing_png": "pricing_t_190.png",
+        "subsidy_png": "subsidy_t_190.png"
+      }
+    },
+    {
+      "step": 200,
+      "clock_time": "16:40",
+      "files": {
+        "csv": "coefficients_t_200.csv",
+        "pricing_png": "pricing_t_200.png",
+        "subsidy_png": "subsidy_t_200.png"
+      }
+    },
+    {
+      "step": 210,
+      "clock_time": "17:30",
+      "files": {
+        "csv": "coefficients_t_210.csv",
+        "pricing_png": "pricing_t_210.png",
+        "subsidy_png": "subsidy_t_210.png"
+      }
+    },
+    {
+      "step": 220,
+      "clock_time": "18:20",
+      "files": {
+        "csv": "coefficients_t_220.csv",
+        "pricing_png": "pricing_t_220.png",
+        "subsidy_png": "subsidy_t_220.png"
+      }
+    },
+    {
+      "step": 230,
+      "clock_time": "19:10",
+      "files": {
+        "csv": "coefficients_t_230.csv",
+        "pricing_png": "pricing_t_230.png",
+        "subsidy_png": "subsidy_t_230.png"
+      }
+    },
+    {
+      "step": 240,
+      "clock_time": "20:00",
+      "files": {
+        "csv": "coefficients_t_240.csv",
+        "pricing_png": "pricing_t_240.png",
+        "subsidy_png": "subsidy_t_240.png"
+      }
+    },
+    {
+      "step": 250,
+      "clock_time": "20:50",
+      "files": {
+        "csv": "coefficients_t_250.csv",
+        "pricing_png": "pricing_t_250.png",
+        "subsidy_png": "subsidy_t_250.png"
+      }
+    },
+    {
+      "step": 260,
+      "clock_time": "21:40",
+      "files": {
+        "csv": "coefficients_t_260.csv",
+        "pricing_png": "pricing_t_260.png",
+        "subsidy_png": "subsidy_t_260.png"
+      }
+    },
+    {
+      "step": 270,
+      "clock_time": "22:30",
+      "files": {
+        "csv": "coefficients_t_270.csv",
+        "pricing_png": "pricing_t_270.png",
+        "subsidy_png": "subsidy_t_270.png"
+      }
+    },
+    {
+      "step": 280,
+      "clock_time": "23:20",
+      "files": {
+        "csv": "coefficients_t_280.csv",
+        "pricing_png": "pricing_t_280.png",
+        "subsidy_png": "subsidy_t_280.png"
+      }
+    }
+  ]
+}

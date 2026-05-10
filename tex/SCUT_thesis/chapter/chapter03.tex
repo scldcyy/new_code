@@ -1,0 +1,591 @@
+\chapter{静态拥塞博弈下的换电站资源分配算法}
+
+% 本章的求解思路与作者发表于 IEEE SMC 2024 的会议论文\cite{sun_conflict-free_2024}保持延续关系。会议版本主要给出了 conflict-free genetic algorithm 与 Nash equilibrium seeking 的组合框架；本章在此基础上进一步补充了单块电池粒度下的耦合可行域建模、势函数与收敛分析，并在统一实验设置下比较了不同遗传算子、协同进化机制与局部最佳响应搜索的边际作用。
+
+\section{静态原子拥塞博弈模型构建}
+
+\subsection{问题背景}
+本章聚焦静态场景下新能源汽车换电站推荐问题，场景交互架构如图\ref{fig:BSS_framework}所示。考虑一个包含 $N_{ev}$ 辆待换电新能源汽车（electric vehicle, EV）和 $N_{bss}$ 个换电站（battery swapping station, BSS）的地理区域。每个换电站 $k \in [1, N_{bss}]$ 拥有 $J_k$ 块可用电池。本文仅考虑单时段、完全信息、一次性同步决策的静态场景：所有车主在给定系统状态下同时做出换电选择，且在本轮决策中不再进行中途修正。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img/BSS_recommendation_system.pdf}
+    \caption{静态换电站资源分配场景的交互架构示意图}
+    \label{fig:BSS_framework}
+\end{figure}
+
+在本场景中，每辆新能源汽车只能选择一块电池完成换电，且每块电池在同一时间窗内至多服务一辆车主。单个车主的决策会改变换电站负载、电价与其他车主的成本，对应一个不可分割的决策单元。该特征完全契合\textbf{静态原子拥塞博弈}\cite{rosenthal_class_1973}的定义：参与者为不可分割的原子个体，拥塞成本由共享资源的使用负载共同决定。
+
+需要明确的是，完全信息静态场景下系统通常存在多个纳什均衡，而非单一稳定解，所有稳定联合策略共同构成纳什均衡集合。若求解过程无定向引导，系统可能收敛至任意稳定点，甚至陷入社会效率低下的劣均衡。因此，本章研究目标并非仅求解纯策略纳什均衡，而是在均衡集合中筛选社会最优纳什均衡：在无个体存在有利单边偏离的前提下，最小化全体车辆的换电支付成本与出行能耗时间成本之和。
+
+本章的静态建模沿用了 Sun 等在换电站推荐问题中的基本博弈表述，即将车辆选择与站点竞争建立为同步静态决策过程，并由站点负载诱导个体成本\cite{sun_conflict-free_2024}。
+
+\subsection{博弈要素定义}
+\textbf{定义 3.1 静态原子拥塞博弈模型}：将静态换电推荐问题建立为如下博弈模型：
+\begin{equation}
+    \mathcal{G}_{\text{swap}}=\langle N,\mathcal{R},\{\tilde{S}_i\}_{i\in N},\mathcal{X},\{J_i\}_{i\in N}\rangle,
+\end{equation}
+各博弈要素的严格定义如下：
+
+\textbf{1. 参与者集合}：
+\begin{equation}
+    N=\{1,2,\dots,N_{ev}\},
+\end{equation}
+其中每个参与者对应一辆待换电新能源汽车。由于每辆车在博弈中对应一个不可分割的决策单元，因此该博弈属于原子博弈。
+
+\textbf{2. 资源集合}：记第 $k$ 个换电站的电池集合为
+\begin{equation}
+    \mathcal{R}_k=\{(k,1),(k,2),\dots,(k,J_k)\},
+\end{equation}
+全部可分配资源构成并集
+\begin{equation}
+    \mathcal{R}=\bigcup_{k=1}^{N_{bss}}\mathcal{R}_k .
+\end{equation}
+每个资源元素 $(k,j)$ 表示“换电站 $k$ 的第 $j$ 块电池”。
+
+\textbf{3. 参与者局部策略集}：对任意车辆 $i\in N$，其纯策略写为
+\begin{equation}
+    x_i=(k,j)\in \mathcal{R},
+\end{equation}
+表示车辆 $i$ 选择换电站 $k$ 的第 $j$ 块电池。为描述车辆是否能够抵达站点并完成换电，定义平均速度为 $v$ 时的单位里程能耗为
+\begin{equation} \label{eq:energy_consumption}
+    \Delta E_{c}=av^2+bv+c,
+\end{equation}
+车辆 $i$ 前往换电站 $k$ 的行驶能耗为
+\begin{equation} \label{eq:travel_cost}
+    E_{i,k}^{\text{cost}}=s_{i,k}\Delta E_c,
+\end{equation}
+到达站点后的剩余电量为
+\begin{equation} \label{eq:residual_energy}
+    E_{i,k}^{\text{res}}=E_i^{\text{init}}-E_{i,k}^{\text{cost}} .
+\end{equation}
+若车辆能够安全到达且所选电池能够满足换电需求，则对应资源对车辆 $i$ 局部可行。据此车辆 $i$ 的局部策略集定义为
+\begin{equation}
+    \tilde{S}_i=\left\{(k,j)\in\mathcal{R}\ \middle|\ E_{i,k}^{\text{res}}\ge E_{\text{remain}},\ E_{i,k,j}^{\text{Battery}}\ge E_i^{\text{thr}}\right\},
+\end{equation}
+其中
+\begin{equation} \label{eq:energy_threshold}
+    E_{i,k}^{\text{res}} \ge E_{\text{remain}},
+\end{equation}
+为剩余电量约束，
+\begin{equation} \label{eq:battery_full}
+    E_{i,k,j}^{\text{Battery}} \ge E_i^{\text{thr}},
+\end{equation}
+为电池可用电量约束。
+
+\textbf{定义 3.2 独占约束与联合可行域}：电池资源获取的互斥性决定了车辆决策存在独占约束\cite{facchinei_generalized_2010}，即同一块电池无法被多辆车同时占用。其约束表达式为
+\begin{equation} \label{eq:no_conflict}
+    \forall i\neq \ell,\quad x_i\neq x_\ell .
+\end{equation}
+博弈的全局联合可行域定义为满足所有局部约束与独占约束的策略组合集合
+\begin{equation} \label{eq:coupled_feasible}
+    \mathcal{X}=\left\{x=(x_1,\dots,x_{N_{ev}})\in \tilde{S}_1\times\dots\times\tilde{S}_{N_{ev}}\ \middle|\ x_i\neq x_\ell,\ \forall i\neq \ell \right\}.
+\end{equation}
+相应地，在给定其他参与者策略 $x_{-i}$ 时，车辆 $i$ 的可偏离策略集为
+\begin{equation} \label{eq:coupled_strategy}
+    S_i(x_{-i})=\left\{x_i\in \tilde{S}_i\ \middle|\ (x_i,x_{-i})\in \mathcal{X}\right\}.
+\end{equation}
+式 \eqref{eq:coupled_strategy} 表明，参与者 $i$ 的可行决策并不只由自身局部约束决定，还受到其他参与者对共享电池资源的占用情况影响，因此该模型具有典型的耦合可行域特征。
+
+\subsection{问题定义}
+为量化换电站层面的拥塞程度，定义站点 $k$ 在联合策略 $x\in\mathcal{X}$ 下的车辆负载为
+\begin{equation}
+    n_k(x)=\sum_{i\in N}\mathbb{I}\{x_i\in\mathcal{R}_k\}.
+\end{equation}
+进一步地，定义站点 $k$ 的换电总需求负载为
+\begin{equation}
+    L_k(x)=\sum_{i\in N}\mathbb{I}\{x_i\in\mathcal{R}_k\}\,E_{i,k}^{\text{swap}},
+\end{equation}
+其中
+\begin{equation}
+    E_{i,k}^{\text{swap}}=E_{i,k,j}^{\text{Battery}}-E_{i,k}^{\text{res}},
+\end{equation}
+表示车辆 $i$ 在站点 $k$ 的换电量。随着站点负载$n_k(x)$ 与 需求负载$L_k(x)$ 上升，站点电价与等待成本同步增加，从而形成拥塞效应。
+
+在此基础上，换电站 $k$ 的单位电价采用基于负载的动态定价机制：
+\begin{equation} \label{eq:dynamic_pricing}
+    p_k(x)=p_{\text{grid}}\left(2-\frac{\sum_{j=1}^{J_k}E_{k,j}^{\text{Battery}}+R_k}{J_k}+\frac{L_k(x)}{J_k}\right),
+\end{equation}
+其中 $p_{\text{grid}}$ 为电网基础电价，$R_k$ 为换电站 $k$ 的储能容量。基于此，当车辆 $i$ 选择策略 $x_i=(k,j)$ 时，其个体成本函数定义为
+\begin{equation} \label{eq:individual_cost}
+    J_i(x_i,x_{-i})=\alpha p_k(x)E_{i,k}^{\text{swap}}+\beta \tau_i E_{i,k}^{\text{cost}},
+\end{equation}
+其中 $\tau_i$ 为车辆 $i$ 的单位能耗时间成本，$\alpha,\beta\ge 0$ 为成本权重，且满足归一化约束 $\alpha+\beta=1$。
+
+\textbf{定义 3.3 社会总成本函数}：系统社会总成本定义为所有参与者个体成本之和，
+\begin{equation} \label{eq:social_cost}
+    J_{\text{soc}}(x)=\sum_{i=1}^{N_{ev}}J_i(x_i,x_{-i}),\quad x\in\mathcal{X}.
+\end{equation}
+算法搜索阶段，为抑制不可行解，引入约束惩罚项构造全局评价函数
+\begin{equation}
+    \mathrm{Obj}(x)=J_{\text{soc}}(x)+\sum_{i=1}^{N_{ev}}\gamma_i,
+\end{equation}
+其中 $\gamma_i=\gamma\cdot\mathbb{I}_{\{x_i\notin\tilde{S}_i\}}$，$\gamma$ 为惩罚系数。
+
+\textbf{定义 3.4 纯策略纳什均衡}：若存在联合策略 $x^*=(x_1^*,\dots,x_{N_{ev}}^*)\in\mathcal{X}$，使得对任意参与者 $i\in N$ 和任意可行偏离 $x_i\in S_i(x_{-i}^*)$ 均有
+\begin{equation}
+    J_i(x_i^*,x_{-i}^*)\le J_i(x_i,x_{-i}^*),
+\end{equation}
+则称 $x^*$ 为本静态原子拥塞博弈在独占约束下的一个纯策略纳什均衡。该定义表明，在均衡点上不存在任何满足耦合可行域的有利单边偏离。因此系统同时满足个体稳定性与资源独占可行性。
+
+\textbf{定义 3.5 纳什均衡集合与社会最优纳什均衡}：记本博弈的纯策略纳什均衡集合为
+\begin{equation} \label{eq:ne_set_ch3}
+    \mathcal{NE}(\mathcal{G}_{\text{swap}})=\left\{x\in \mathcal{X}\ \middle|\ J_i(x_i,x_{-i})\le J_i(y_i,x_{-i}),\ \forall i\in N,\ \forall y_i\in S_i(x_{-i})\right\}.
+\end{equation}
+若联合策略 $x^{\mathrm{SO\mbox{-}NE}}$ 满足
+\begin{equation} \label{eq:sone_definition}
+    x^{\mathrm{SO\mbox{-}NE}}\in \arg\min_{x\in \mathcal{NE}(\mathcal{G}_{\text{swap}})} J_{\text{soc}}(x),
+\end{equation}
+则称 $x^{\mathrm{SO\mbox{-}NE}}$ 为\textbf{社会最优纳什均衡}。该定义表明，社会最优纳什均衡并不是脱离稳定性约束去单独最小化社会总成本，而是在所有纯策略纳什均衡中，选取社会总成本最小的稳定解。若存在多个最优解，所有达到最小成本的均衡均为有效解。
+
+综上，本章待求解问题可建立为带均衡约束的优化问题：
+\begin{equation} \label{eq:equilibrium_selection_problem}
+    \min_{x\in \mathcal{NE}(\mathcal{G}_{\text{swap}})} J_{\text{soc}}(x).
+\end{equation}
+式 \eqref{eq:equilibrium_selection_problem} 表明，本工作并非仅判断均衡是否存在，而是希望在纳什均衡集合上进一步完成均衡选择，使最终输出同时满足个体无偏离动机与系统社会成本尽可能低这两个目标。
+
+\section{CCGA-NES 求解算法设计}
+针对带电池独占约束的静态原子拥塞博弈均衡求解问题，本章提出\textbf{CCGA-NES} 求解框架。该方法以协同进化遗传算法（cooperative co-evolutionary genetic algorithm, CCGA）作为主搜索框架，在子种群协同进化过程中嵌入纳什均衡搜寻（Nash equilibrium seeking, NES）局部搜索策略。CCGA 负责借助子种群分解、上下文向量与协同评估快速构造低社会成本的可行解。NES 则作为局部改进算子，在当前上下文精英附近消除有利单边偏离，使搜索过程同时兼顾系统效率与个体稳定性。
+
+\subsection{独占约束保持型遗传算子设计}
+传统遗传算子在互斥约束下易生成大量不可行解，本章设计适配整数排列编码的约束保持型遗传算子，确保进化全程生成的个体均满足电池独占约束。编码方式采用全局整数排列编码，对所有换电站的电池进行统一编号；单条染色体为长度 $N_{ev}$ 的不重复整数序列 $X = [id_{1}, \dots, id_{N_{ev}}]$，其中 $id_{i}$ 表示第 $i$ 辆新能源汽车匹配的电池全局编号，天然满足式 \eqref{eq:no_conflict} 的互斥型独占约束。
+
+\subsubsection{顺序交叉算子}
+顺序交叉算子（Order Crossover, OX）可继承父代的绝对位置与相对次序特征等基因序列特征，同时严格保证子代无重复基因，适配排列编码的可行性与结构继承需求\cite{ramos-figueroa_variation_2021}。其执行步骤如算法 \ref{alg:ox} 所示。
+
+\begin{algorithm}[htbp]
+    \caption{顺序交叉算子OX}
+    \label{alg:ox}
+    \begin{algorithmic}[1] % [1] 表示自动显示行号
+        \Require 父代染色体 $p1, p2$，染色体长度 $D$，交叉概率 $\text{rate}_{\text{crossover}}$
+        \Ensure 子代染色体 $c1, c2$
+        
+        \If{$\text{rand}(0,1) < \text{rate}_{\text{crossover}}$}
+            \State 随机生成两个整数 $r1, r2$，满足 $1 \le r1 < r2 \le D$
+            \State 将 $p1$ 中 $[r1:r2]$ 的基因片段直接复制到 $c1$ 的对应位置
+            \State 遍历 $p2$ 中的基因，将不在 $c1$ 已填入片段中的基因，按 $p2$ 中的顺序依次填入 $c1$ 的剩余空位
+            \State 交换 $p1$ 与 $p2$ 的角色执行上述操作，生成子代 $c2$
+        \Else
+            \State $c1 \gets p1$, $c2 \gets p2$
+        \EndIf
+        
+        \State \Return $c1, c2$
+    \end{algorithmic}
+\end{algorithm}
+
+\subsubsection{均匀交叉算子}
+OX 算子虽然确保了独占约束保持性，但可能导致索引错位，即原本对于某个 EV 而言表现较好的 BSS，结果由于顺序冲突，不得不被替换。为进一步提升算法的局部搜索能力，设计带独占约束检测与修复机制的均匀交叉算子（Uniform Crossover, UX），执行步骤如算法 \ref{alg:ux} 所示。
+
+\begin{algorithm}[htbp]
+    \caption{均匀交叉算子UX}
+    \label{alg:ux}
+    \begin{algorithmic}[1]
+        \Require 父代染色体 $p1, p2$，染色体长度 $D$，全局资源池 $\text{set}_{\text{all}}$，交叉概率 $\text{rate}_{\text{crossover}}$
+        \Ensure 子代染色体 $c1, c2$
+        
+        \If{$\text{rand}(0,1) < \text{rate}_{\text{crossover}}$}
+            \State 初始化 $c1, c2$ 为空序列
+            \For{$d = 1$ \textbf{to} $D$}
+                \If{$\text{rand}(0,1) < 0.5$}
+                    \State $c1[d] \gets p1[d]$
+                    \State $c2[d] \gets p2[d]$
+                \Else
+                    \State $c1[d] \gets p2[d]$
+                    \State $c2[d] \gets p1[d]$
+                \EndIf
+            \EndFor
+            \State 对 $c1, c2$ 进行冲突检测与修复：将重复基因替换为全局资源池 $\text{set}_{\text{all}}$ 中未被使用的基因
+        \Else
+            \State $c1 \gets p1$, $c2 \gets p2$
+        \EndIf
+        
+        \State \Return $c1, c2$
+    \end{algorithmic}
+\end{algorithm}
+
+\subsubsection{替换交换变异算子}
+设计替换交换变异算子（Replacement and Exchange Mutation, REM），兼顾种群的探索能力与多样性：
+\begin{itemize}
+    \item \textbf{替换 (Replacement)}：随机替换染色体中单个基因为全局未占用电池，引入新基因、拓展搜索空间；
+    \item \textbf{交换 (Exchange)}：随机交换染色体两个位置的基因，重构资源分配结构、避免早熟收敛。
+\end{itemize}
+
+REM 的具体执行步骤如算法 \ref{alg:rem} 所示。
+
+\begin{algorithm}[htbp]
+    \caption{替换与交换变异算子 REM}
+    \label{alg:rem}
+    \begin{algorithmic}[1] % [1] 表示自动显示行号
+        \Require 染色体 $c$，染色体长度 $D$，全局资源池 $\text{set}_{\text{all}}$，变异概率 $\text{rate}_{\text{mutation}}$
+        \Ensure 变异后的染色体 $c$
+        
+        \State 未被使用的资源集合 $\text{set}_{u} \gets \text{set}_{\text{all}} - c$
+        \For{$d = 1$ \textbf{to} $D$}
+            \If{$\text{rand}(0,1) < \text{rate}_{\text{mutation}}$}
+                \State 从 $\text{set}_{u}$ 中随机选择一个元素 $e$，替换 $c[d]$，更新 $\text{set}_{u}$
+            \EndIf
+            
+            \If{$\text{rand}(0,1) < \text{rate}_{\text{mutation}}$}
+                \State 随机选择染色体中的两个位置，交换其基因值
+            \EndIf
+        \EndFor
+        
+        \State \Return $c$
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{协同进化遗传算法框架}
+针对大规模换电资源分配问题的高维特性，采用 CCGA 框架，通过“分解—上下文评估—协同更新”的组织方式，将高维决策向量分解为多个低维子向量，通过分治策略降低搜索空间复杂度\cite{duan_cooperative_2024}。具体机制如下：
+
+\textbf{1. 问题分解与子种群初始化}
+
+CCGA 首先将该高维向量 $X$ 分解为 $M$ 个互不重叠的子向量：
+\begin{equation} \label{eq:decomposition}
+    X = \langle X_{1}, \dots, X_{M} \rangle,
+\end{equation} 
+其中，子向量 $X_{m}$ 的维度为 $D_{m}$，且满足 $\sum_{m=1}^{M} D_{m} = N_{ev}$。分解方式非随机分组，而是依据车辆的地理位置、剩余电量以及由此诱导的局部可达性信息进行聚类后得到。构造车辆 $i$ 的标准化状态向量
+\begin{equation} \label{eq:ev_cluster_feature}
+    z_i=\left[\bar{p}_{i,x},\bar{p}_{i,y},\bar{E}_{i}^{\text{res}},\bar{d}_{i}^{\text{near}}\right],
+\end{equation}
+其中 $(\bar{p}_{i,x},\bar{p}_{i,y})$ 为归一化地理坐标，$\bar{E}_{i}^{\text{res}}$ 为归一化剩余电量，$\bar{d}_{i}^{\text{near}}$ 为车辆到最近可达换电站的归一化距离。随后采用 $k$-means 聚类算法\cite{mcqueen_methods_1967}，将全部 EV 划分为 $M$ 个簇，其目标为
+\begin{equation} \label{eq:kmeans_ccga}
+    \min_{\{\mathcal{C}_m,\mu_m\}_{m=1}^{M}} \sum_{m=1}^{M}\sum_{i\in\mathcal{C}_m}\|z_i-\mu_m\|_2^2,
+\end{equation}
+其中 $\mathcal{C}_m$ 表示第 $m$ 个簇，$\mu_m$ 为对应聚类中心。
+
+采用聚类分组而非随机分组，目的是尽可能满足“组内相似，组间独立”。对于本文场景，车辆的地理位置和剩余电量直接决定其局部策略集 $\tilde{S}_i$、到站能耗 $E_{i,k}^{\text{cost}}$ 以及可竞争的换电站范围。若两辆车空间位置接近、剩余电量相近，则它们通常拥有更高的可达站点重合度和更相似的单边成本，更可能围绕相同电池资源发生直接竞争。反之，若两辆车相距较远或剩余电量差异较大，则其可达站点集合和潜在竞争关系往往更弱。基于这种结构性相关性进行聚类，能够使强耦合变量更多地落在同一子种群内，将跨组依赖压缩到较小范围，从而降低协同进化分解带来的上下文评估误差。聚类机制带来的另一个好处在于，子种群内部 EV 的局部竞争模式更一致，有利于交叉和变异算子保留有效的车辆-电池匹配片段，减少随机重组对局部优质结构的破坏。
+
+\textbf{2. 上下文向量与协同适应度评估}
+
+由于目标函数通常不可分离，单个子种群中的个体 $x_{m,i}$ 仅代表局部策略，无法直接代入全局目标函数计算适应度。因此，引入上下文向量$C$用于进行适应度评估。$C$ 通常由当前各子种群中表现最优的个体拼接而成：
+\begin{equation} \label{eq:context_vector}
+    C = \langle c_{1}, \dots, c_{M} \rangle,
+\end{equation} 
+评估第 $m$ 个子种群中的第 $i$ 个个体 $x_{m,i}$ 时，将其嵌入上下文向量 $C$ 中，替换掉原有的 $c_{m}$ 分量，组合成完整的候选解 $\hat{X}$：
+\begin{equation} \label{eq:complete_solution}
+    \hat{X} = \langle c_{1}, \dots, x_{m,i}, \dots, c_{M} \rangle,
+\end{equation} 
+将其代入全局评价函数 $\mathrm{Obj}$ 中计算系统总成本与惩罚值，以此作为局部个体的适应度值：
+\begin{equation} \label{eq:fitness}
+    \text{Fitness}(x_{m,i}) = \mathrm{Obj}(\hat{X}).
+\end{equation} 
+
+\textbf{3. 独立进化与上下文更新}
+
+子种群完成一次迭代后，算法会重新评估并筛选出该子种群的当前最优个体 $x_{m,\text{best}}$。若该个体与当前上下文向量组合后的全局适应度优于原有适应度，则更新上下文向量：
+\begin{equation} \label{eq:update_context}
+    c_{m}^{t+1} = 
+    \begin{cases} 
+    x_{m,\text{best}}, & \mathrm{Obj}(\langle C_{-m}, x_{m,\text{best}} \rangle) < \mathrm{Obj}(C^{(t)}) \\ 
+    c_{m}^{t}, & \text{otherwise} 
+    \end{cases}.
+\end{equation}
+
+\subsection{纳什均衡搜寻 NES}
+CCGA 能够找到社会总成本较低的可行解，但该解未必稳定，即仍可能存在某些 EV 能够通过满足耦合可行域的单边偏离进一步降低自身成本。为此，本文将 NES 作为嵌入 CCGA 的局部搜索策略，基于最佳响应动力学\cite{osborne_course_1994}对当前上下文精英执行局部修正，使可行解逐步逼近纯策略纳什均衡。
+
+为量化当前联合策略距离纳什均衡的偏离程度，本文采用最佳响应计数（best-response count, BR-Count）作为量化指标：
+\begin{equation} \label{eq:br_count}
+    \mathrm{BR\mbox{-}Count}(x)=\sum_{i\in N}\mathbb{I}\left\{
+    J_i(x_i,x_{-i})=\min_{y_i\in S_i(x_{-i})}J_i(y_i,x_{-i})
+    \right\}.
+\end{equation}
+其中 $\mathbb{I}\{\cdot\}$ 为示性函数。由定义可知，$0\le \mathrm{BR\mbox{-}Count}(x)\le N_{ev}$，其数值越大，说明当前联合策略中已经达到最佳响应条件的参与者越多。当且仅当每个参与者当前策略都已经是其在耦合可行域中的最佳响应时，即$\mathrm{BR\mbox{-}Count}(x)=N_{ev}$，此时联合策略 $x$ 即为纯策略纳什均衡。
+
+对于任一由 CCGA 当前上下文向量生成的可行联合策略 $x$，NES 的执行方式如下：
+\begin{itemize}
+    \item \textbf{初始化}：将当前上下文精英解作为初始联合策略 $x^{0}$。
+    \item \textbf{迭代过程}：在第 $t$ 轮，按照随机顺序遍历每个车辆 $i$。车辆 $i$ 假设其他车辆策略 $x_{-i}^{t-1}$ 不变，遍历所有满足耦合可行域的可行电池资源，计算自身成本，并选择成本最低的策略进行更新：
+\begin{equation} \label{eq:best_response_update}
+    x_{i}^{t} = \arg\min_{y_{i} \in S_{i}(x_{-i}^{t-1})} J_{i}(y_{i}, x_{-i}^{t-1}).
+\end{equation} 
+    \item \textbf{终止条件}：一轮遍历后无任何严格有利偏离，即 $\mathrm{BR\mbox{-}Count}(x^{t})=N_{ev}$ 时，算法终止。此时系统达到纯策略纳什均衡状态。
+\end{itemize}
+
+\subsection{CCGA-NES 算法整体流程}
+CCGA-NES 的整体执行流程如算法 \ref{alg:ccga_nes} 所示。其核心思路是先将高维联合决策分解为多个子种群，再利用上下文向量对各子种群个体进行协同评估，并在每轮子种群进化后更新上下文向量，从而逐步构造低社会成本的可行联合策略。随后，对当前上下文精英嵌入 NES 局部搜索，及时消除仍然存在的有利单边偏离，再将修正后的联合策略回写至上下文向量中继续进化，最终得到稳定的纯策略纳什均衡。
+
+\begin{algorithm}[htbp]
+    \caption{CCGA-NES 算法}
+    \label{alg:ccga_nes}
+    \scriptsize
+    \begin{algorithmic}[1]
+        \Require 子种群数量 $M$，子种群规模 $\text{size}_{\text{pop}}$，精英保留数量 $\text{size}_{\text{elite}}$，最大评估次数 $\text{max}_{\text{FEs}}$
+        \Ensure 最优均衡策略 $x_{\text{opt}}$，对应社会总成本 $J_{\text{soc,opt}}$
+
+        \State 根据式 \eqref{eq:ev_cluster_feature}--\eqref{eq:kmeans_ccga} 将全部 EV 划分为 $M$ 个簇，并构造分解 $X=\langle X_{1},\dots,X_{M}\rangle$
+        \For{$m=1$ \textbf{to} $M$}
+            \State 初始化第 $m$ 个子种群 $P_m=\{x_{m,1},\dots,x_{m,\text{size}_{\text{pop}}}\}$
+            \State 从 $P_m$ 中随机选择一个个体作为初始上下文分量 $c_m$
+        \EndFor
+        \State 构造初始上下文向量 $C=\langle c_1,\dots,c_M\rangle$，$\text{FEs}\gets 0$
+
+        \While{$\text{FEs} < \text{max}_{\text{FEs}}$}
+            \For{$m=1$ \textbf{to} $M$}
+                \ForAll{$x_{m,i}\in P_m$}
+                    \State 构造完整候选解 $\hat{X}=\langle c_1,\dots,x_{m,i},\dots,c_M\rangle$
+                    \State 计算协同适应度 $\text{Fitness}(x_{m,i})=\mathrm{Obj}(\hat{X})$
+                    \State $\text{FEs}\gets \text{FEs}+1$
+                \EndFor
+                \State 按适应度升序排列 $P_m$，并将前 $\text{size}_{\text{elite}}$ 个个体复制到新子种群 $P_m^{\text{new}}$
+                \While{$|P_m^{\text{new}}|<\text{size}_{\text{pop}}$ 且 $\text{FEs}<\text{max}_{\text{FEs}}$}
+                    \State 从 $P_m$ 中选择两个父代个体 $p_1,p_2$
+                    \State 对 $p_1,p_2$ 执行 OX/UX 交叉和 REM 变异，生成子代 $y$
+                    \State 构造 $\hat{X}=\langle c_1,\dots,y,\dots,c_M\rangle$ 并计算 $\text{Fitness}(y)=\mathrm{Obj}(\hat{X})$
+                    \State 将 $y$ 加入 $P_m^{\text{new}}$，$\text{FEs}\gets \text{FEs}+1$
+                \EndWhile
+                \State 更新子种群 $P_m\gets P_m^{\text{new}}$
+                \State 令 $x_{m,\text{best}}=\arg\min_{x\in P_m}\mathrm{Obj}(\langle C_{-m},x\rangle)$
+                \If{$\mathrm{Obj}(\langle C_{-m},x_{m,\text{best}}\rangle)<\mathrm{Obj}(C)$}
+                    \State 更新上下文分量 $c_m\gets x_{m,\text{best}}$
+                    \State 更新上下文向量 $C\gets \langle c_1,\dots,c_M\rangle$
+                \EndIf
+                \If{$\text{FEs}\geq \text{max}_{\text{FEs}}$}
+                    \State \textbf{break}
+                \EndIf
+            \EndFor
+            \State 将当前上下文向量对应的联合策略记为 $x_C\gets C$
+            \State 对 $x_C$ 执行 NES 局部搜索，得到修正后的局部最优均衡候选解 $x_{\text{nes}}$
+            \If{$\mathrm{Obj}(x_{\text{nes}})<\mathrm{Obj}(x_C)$}
+                \State 用 $x_{\text{nes}}$ 更新上下文向量 $C$，并按分解结构回写各上下文分量 $\{c_m\}_{m=1}^{M}$
+            \EndIf
+        \EndWhile
+        \State 令最终上下文向量对应的联合策略为 $x_{\text{opt}}\gets C$
+        \State 计算 $x_{\text{opt}}$ 对应的社会总成本 $J_{\text{soc,opt}}$
+        \State \Return $x_{\text{opt}}, J_{\text{soc,opt}}$
+    \end{algorithmic}
+    \normalsize
+\end{algorithm}
+
+\section{算法理论分析}
+
+\subsection{势函数存在性证明}
+首先，将换电站 $k$ 的单位电价 $p_{k}(x)$ 表示为关于负载的线性方程形式：
+\begin{equation} \label{eq:price_linear}
+\begin{aligned}
+    p_{k}(x) &= p_{\text{grid}} \cdot \left( 2 - \frac{\sum_{j=1}^{J_{k}} E_{k,j}^{\text{Battery}} + R_{k}}{J_{k}} \right) + \frac{p_{\text{grid}}}{J_{k}} \cdot L_k(x) \\
+    &= \Gamma_{k} + \lambda_{k} L_k(x),
+\end{aligned}
+\end{equation} 
+其中，$\Gamma_{k}$ 和 $\lambda_{k}$ 表示该线性方程的系数。
+
+对于本章构建的拥塞博弈，定义势函数：
+\begin{equation} \label{eq:potential_function_custom}
+    \Phi(x)=\alpha\sum_{k=1}^{N_{bss}}\left(\Gamma_k L_k(x)+\frac{\lambda_k}{2}L_k(x)^2\right)+\beta\sum_{i=1}^{N_{ev}}\tau_i E_{i,k(x_i)}^{\text{cost}},
+\end{equation} 
+其中 $k(x_i)$ 表示车辆 $i$ 在策略 $x_i$ 下所选择的换电站编号。前一项对应因共享负载而产生的拥塞价格势，后一项对应仅由个体自身行动决定的行驶成本项。
+
+对于任意参与者 $i$，当其策略从 $x_i$ 变为 $x_i'$，其他参与者策略保持不变时，设其个体成本变化量为
+\[
+    \Delta J_i=J_i(x_i',x_{-i})-J_i(x_i,x_{-i}).
+\]
+参与者 $i$ 的策略变化仅会影响其原选择站点与新选择站点的负载量，以及自身行驶成本项。根据势函数定义，势函数变化量为 $\Delta\Phi=\Phi(x_i',x_{-i})-\Phi(x_i,x_{-i})$，于是有
+\begin{equation} \label{eq:delta_potential}
+    \Delta \Phi = J_i(x_i',x_{-i})-J_i(x_i,x_{-i})=\Delta J_i .
+\end{equation} 
+根据精确势博弈的定义，若任意参与者单方面改变策略导致的势函数变化量与其自身成本函数变化量完全相等，则该博弈为精确势博弈。因此，本章构建的换电拥塞博弈是精确势博弈，$\Phi(x)$ 为此博弈的精确势函数。
+
+\subsection{算法收敛性分析}
+\textbf{命题 3.1}：在每轮协同进化都能够生成可行解的前提下，NES 局部搜索必然在有限步内收敛至该拥塞博弈的纯策略纳什均衡。等价地，CCGA-NES 的最终输出满足 $\mathrm{BR\mbox{-}Count}(x^*)=N_{ev}$，因而不存在任何满足耦合可行域的有利单边偏离。
+
+\textbf{证明}：
+\begin{enumerate}
+    \item \textbf{NES 局部搜索的收敛性}：该博弈为精确势博弈，具备有限改进属性。NES 的每一次迭代，都是参与者在耦合可行域中的单边最佳响应，因此必然严格降低势函数 $\Phi(x)$ 的取值。由于策略空间有限，势函数 $\Phi(x)$ 存在下界，因此 NES 迭代必然在有限步内终止，收敛至势函数的局部极小值点，即纯策略纳什均衡\cite{monderer_potential_1996}。
+    \item \textbf{CCGA 框架的作用}：CCGA 通过协同进化机制提升了搜索进入低社会成本吸引域的概率，并在每轮迭代后为 NES 提供质量更高的可行上下文解，从而降低局部搜索停留在高成本局部均衡附近的风险。
+\end{enumerate}
+
+因此，在 CCGA 能够持续提供可行上下文解的前提下，CCGA-NES 中嵌入的 NES 局部搜索必然在有限步内收敛至纯策略纳什均衡，其终止状态满足 $\mathrm{BR\mbox{-}Count}(x^*)=N_{ev}$。CCGA 的作用则体现在持续为局部均衡搜索提供质量更高的起点。
+
+\subsection{算法复杂度分析}
+\textbf{时间复杂度}：设种群规模为 $N_{p}$，最大适应度评估次数（fitness evaluations, FE）上限为 $\text{FE}_{\text{max}}$，染色体长度为 $D=N_{ev}$，子种群数量为 $M$，单次适应度评估的时间复杂度为 $O(D)$。再记 NES 的调用次数为 $G_{\text{nes}}$，单次 NES 的最大迭代步数为 $I$，总电池数为 $J$。
+\begin{enumerate}
+    \item CCGA 主体迭代的时间复杂度为 $O(\text{FE}_{\text{max}} \cdot D)$；
+    \item 对单个 EV 检查一次最佳响应的复杂度为 $O(D \cdot J)$，因此单次 NES 局部搜索在最坏情况下的复杂度为 $O(I \cdot D^2 \cdot J)$。考虑到 NES 具有收敛早停特性，其实际开销通常显著低于该上界。
+    \item 因而， CCGA-NES 的整体时间复杂度可写为 $O(\text{FE}_{\text{max}} \cdot D + G_{\text{nes}}\cdot I \cdot D^2 \cdot J)$。
+\end{enumerate}
+
+\textbf{空间复杂度}：算法的空间开销主要来自种群存储，整体空间复杂度为 $O(N_{p} \cdot D)$，具备良好的可扩展性。
+
+\section{静态博弈仿真实验}
+
+\subsection{实验设置}
+实验围绕三大核心问题展开：独占约束下能否搜索到低社会成本的纯策略纳什均衡，协同进化与局部搜索的边际贡献，以及规模扩展下算法的计算代价与解质量变化。为此，在统一仿真预算和统一评价标准下设置小、中、大三种规模场景，具体参数如表 \ref{tab:scene_params} 所示。三种规模场景分别对应不同数量的车辆、换电站和电池资源，用于检验算法在决策维数和资源规模同步上升时的表现变化。
+
+实验基于 Python 3.9 搭建仿真环境，硬件环境为CPU Intel(R) Core(TM) i7-14650HX (2.20 GHz)、内存 32G。
+
+\begin{table}[htbp]
+    \centering
+    \caption{实验场景参数设置}
+    \label{tab:scene_params}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{场景规模} & \textbf{新能源汽车数量} & \textbf{换电站数量} & \textbf{单站电池数量范围} \\
+        \midrule
+        小规模 & 30 & 5 & [5, 10] \\
+        中规模 & 150 & 25 & [5, 15] \\
+        大规模 & 600 & 100 & [10, 15] \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+实验环境所需的各项参数，包括换电站与车辆初始坐标、站点基础电价、储能容量、电池可用电量等，均在合理区间内随机生成。算法核心超参数设置如表 \ref{tab:hyperparams} 所示。
+
+\begin{table}[htbp]
+    \centering
+    \caption{算法核心超参数设置}
+    \label{tab:hyperparams}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{超参数} & \textbf{取值} \\
+        \midrule
+        种群规模 & 40 / 200 / 400 \\
+        最大评估次数 & 10000 / 60000 / 120000 \\
+        交叉概率 & 0.9 \\
+        变异概率 & 0.01 \\
+        精英保留比例 & 0.1 \\
+        子种群数量 $M$ & 2 / 5 / 10 \\
+        电价成本权重 $\alpha$ & 0.6 \\
+        路费成本权重 $\beta$ & 0.4 \\
+        独立实验次数 & 10 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+实验的对比算法覆盖各类核心求解范式，精准拆分算法模块的边际贡献：
+
+% 换成表格形式更清晰
+\begin{enumerate}
+    \item NES\cite{ran_game-based_2023}：纯局部最佳响应，验证仅确保纳什均衡而不进行全局优化时的性能；
+    \item CFGA-OX/UX\cite{sun_conflict-free_2024}：无协同进化的冲突消解遗传算法，验证高维空间单一种群的局限性；
+    \item CCGA-OX/UX：纯协同进化全局搜索，验证变量分解的性能增益；
+    \item CFGA/CCGA+NES：增加 NES 局部搜索，验证全局搜索与局部均衡修正的协同优势。
+\end{enumerate}
+
+\subsection{超参数敏感性分析}
+使用网格搜索的方式，确定了超参数的选取。在针对中等规模场景的参数敏感性测试中，全局最优的超参数组合为：变异率 0.01、交叉率 0.9、精英保留率 0.1，此时系统取得了最低的最优成本。边际统计结果表明，变异率对算法性能的影响最为显著；当变异率从 0.01 提升至 0.10 时，最优成本明显上升。相比之下，交叉率对平均性能的影响相对较弱，但在低变异率条件下，较高交叉率与适中的精英保留率更容易获得全局最优解。对应的敏感性热力图如图 \ref{fig:ccga_sensitivity_placeholder} 所示，边际统计汇总见表 \ref{tab:ccga_sensitivity_placeholder}。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{img/ccga_sensitivity.pdf}
+    \caption{不同精英保留率下 CCGA-NES 超参数敏感性热力图}
+    \label{fig:ccga_sensitivity_placeholder}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \caption{CCGA-NES 超参数边际统计结果}
+    \label{tab:ccga_sensitivity_placeholder}
+    \small
+    \input{code/chapter03_sensitivity_table.tex}
+\end{table}
+
+\subsection{对比实验分析}
+表 \ref{tab:scale_performance} 展示了 9 种算法在三种规模场景下的性能对比结果，收敛曲线见图\ref{fig:ccga_convergence} 核心结论如下：
+
+\small 
+
+\begin{longtable}{llccc}
+    \caption{不同规模下各算法性能对比}
+    \label{tab:scale_performance} \\
+    \toprule
+    \textbf{规模} & \textbf{算法} & \textbf{社会总成本（均值 $\pm$ 标准差）} & \textbf{满足最佳响应的参与者数} & \textbf{耗时（s）} \\
+    \midrule
+    \endfirsthead % 这里上面是第一页的表头
+
+    \multicolumn{5}{c}{{\tablename\ \thetable{} -- 续页}} \\
+    \toprule
+    \textbf{规模} & \textbf{算法} & \textbf{社会总成本（均值 $\pm$ 标准差）} & \textbf{满足最佳响应的参与者数} & \textbf{耗时（s）} \\
+    \midrule
+    \endhead % 这里上面是第二页及以后每一页开头的表头
+
+    \midrule
+
+    \endfoot % 这里上面是除最后一页外，每一页底部的表尾
+
+    \bottomrule
+    \endlastfoot % 这里上面是整个表格最后结束时的表尾
+
+    % --- 下面是表格主体数据 ---
+    \textbf{大规模} & NES & 700512.78 $\pm$ 3246.91 & 600.0 & 119.23 \\
+    & CFGA-OX & 1744519.54 $\pm$ 12261.07 & 4.0 & 525.01 \\
+    & CFGA-UX & 1734103.48 $\pm$ 11014.79 & 3.6 & 202.20 \\
+    & CCGA-OX & 1157400.53 $\pm$ 19221.46 & 9.6 & 1726.50 \\
+    & CCGA-UX & 1149629.81 $\pm$ 15040.66 & 5.2 & 1723.20 \\
+    & CFGA-OX-NES & 701203.89 $\pm$ 4448.20 & 600.0 & 8428.67 \\
+    & CFGA-UX-NES & 702851.09 $\pm$ 1074.54 & 600.0 & 8261.73 \\
+    & CCGA-OX-NES & 682998.88 $\pm$ 3917.09 & 600.0 & 3181.40 \\
+    & \textbf{CCGA-UX-NES} & \textbf{679075.01 $\pm$ 6826.19} & \textbf{600.0} & \textbf{2998.02} \\
+    \midrule
+    \textbf{中规模} & NES & 187776.27 $\pm$ 1694.09 & 150.0 & 7.20 \\
+    & CFGA-OX & 278156.56 $\pm$ 898.68 & 37.2 & 32.22 \\
+    & CFGA-UX & 267619.52 $\pm$ 8102.09 & 38.4 & 22.11 \\
+    & CCGA-OX & 180863.26 $\pm$ 1569.67 & 44.8 & 66.43 \\
+    & CCGA-UX & 176100.25 $\pm$ 4379.91 & 41.6 & 66.82 \\
+    & CFGA-OX-NES & 183485.01 $\pm$ 1779.64 & 150.0 & 313.52 \\
+    & CFGA-UX-NES & 186425.83 $\pm$ 3358.97 & 150.0 & 292.51 \\
+    & CCGA-OX-NES & 164869.66 $\pm$ 2228.78 & 150.0 & 123.09 \\
+    & \textbf{CCGA-UX-NES} & \textbf{159367.88 $\pm$ 4923.88} & \textbf{150.0} & \textbf{120.63} \\
+    \midrule
+    \textbf{小规模} & NES & 20640.22 $\pm$ 592.98 & 30.0 & 0.21 \\
+    & CFGA-OX & 23074.63 $\pm$ 783.07 & 21.6 & 1.13 \\
+    & CFGA-UX & 21452.84 $\pm$ 471.75 & 26.0 & 1.05 \\
+    & CCGA-OX & 20234.16 $\pm$ 934.69 & 21.8 & 1.97 \\
+    & CCGA-UX & 19038.67 $\pm$ 853.64 & 23.4 & 1.89 \\
+    & CFGA-OX-NES & 19349.99 $\pm$ 414.05 & 30.0 & 7.50 \\
+    & CFGA-UX-NES & 19486.92 $\pm$ 232.17 & 30.0 & 7.42 \\
+    & CCGA-OX-NES & 20033.51 $\pm$ 973.43 & 30.0 & 5.93 \\
+    & \textbf{CCGA-UX-NES} & \textbf{18814.68 $\pm$ 1008.61} & \textbf{30.0} & \textbf{5.85} \\
+\end{longtable}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{img/CCGA_convergence.png}
+    \caption{不同算法在静态换电资源分配场景中的收敛曲线}
+    \label{fig:ccga_convergence}
+\end{figure}
+
+从收敛速度来看，带 NES 的四类算法在迭代初期就大幅降低了社会成本，收敛速度显著优于纯进化算法。这主要是因为 NES 在前文已证明能够在有限步内收敛到一个纯策略纳什均衡，又由于该博弈模型的原子拥塞博弈特性，其社会成本最差的纳什均衡都不会超过社会最优解的$\frac{5}{2}$\cite{awerbuch_price_2005}。因此，采用 NES 的局部搜索能够较快将候选解推向低成本的稳定区域。相比之下，纯进化算法需要更长时间在高维空间中探索，且容易停留在非均衡的高成本解附近。
+
+从均衡稳定性来看，带 NES 的四类算法在三种规模下都满足 $\mathrm{BR\mbox{-}Count}(x)=N_{ev}$，即终止时所有参与者都达到最佳响应条件。纯进化算法的 BR-Count 则明显低于参与者总数。这说明在当前问题中，低社会总成本与纳什稳定性并不自动一致。若缺少局部最佳响应修正，仅靠全局进化无法保证最终解满足纯策略均衡条件。
+
+从全局优化能力来看，CCGA 系列在中规模和大规模场景下持续优于对应的 CFGA 系列，说明变量分组与上下文协同并非只带来实现层面的简化，而是改变了搜索进入低成本区域的能力。以大规模场景为例，纯 CFGA 的社会总成本仍在 $1.73\times 10^6$ 量级，纯 CCGA 已下降到约 $1.15\times 10^6$。这一差异表明，协同进化能够把搜索预算更多地用于识别有效的局部分配结构，而不是在搜索空间中反复扰动。
+
+从算子性能来看，交叉算子的差异主要体现在局部结构保留能力上。UX 在多数场景下优于 OX，且在引入协同进化后优势仍然存在。原因在于，UX 虽然需要后续冲突修复，但对车辆-电池局部分配片段的重组更灵活，更容易保留已经形成的低成本匹配关系。对带互斥约束的离散博弈而言，约束保持只是第一步，更关键的是在保持可行性的同时减少对有效局部模式的破坏。
+
+综上所述，\textbf{CCGA-UX-NES} 在三种规模下都给出了表中最好的综合结果。求得的解满足纯策略纳什均衡，且社会总成本最低或接近最低，运行时间也处于可接受范围。与之相比，纯 NES 虽然收敛快，但容易停在社会成本较高的稳定点。纯进化算法虽然能够做全局探索，却难以把候选解推到真正的均衡位置。
+
+\subsection{无政府代价 POA 分析}
+无政府代价（POA）量化了去中心化均衡的效率损失，定义为社会成本最差纳什均衡成本与社会成本最优解的比值，其具体定义见第二章公式 \eqref{eq:poa}。
+
+为了获得社会成本最差纳什均衡，更改求解目标为最大化社会总成本，得到最差解：
+\begin{equation} \label{eq:max_social_cost}
+\begin{aligned}
+    \max_{x \in \mathcal{X}} \quad & J_{\text{soc}}(x) \\
+    \text{s.t.} \quad & x \in \mathcal{NE}(\mathcal{G}_{\text{swap}}).
+\end{aligned}
+\end{equation} 
+基于上述定义，分别在小、中、大三种规模场景下运行 CCGA-NES，并统计各场景中的社会成本最优解、社会成本最差纳什均衡及其对应的 POA，结果如表 \ref{tab:poa_scale_stats} 所示。
+
+\begin{table}[htbp]
+    \centering
+    \caption{CCGA-NES 在不同规模场景下的纳什均衡社会成本与 POA 统计}
+    \label{tab:poa_scale_stats}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{场景规模} & \textbf{\shortstack[c]{最优解社会成本}} & \textbf{\shortstack[c]{最差纳什均衡社会成本}} & \textbf{POA} \\
+        \midrule
+        小规模 & 18814.68 ± 1008.61 & 23623.72 ± 1267.25 & 1.26 \\
+        中规模 & 159367.88 ± 4923.88 & 206324.36± 5398.77 & 1.29 \\
+        大规模 & 679075.01 ± 6826.19 & 1054456.16 ± 16818.46 & 1.55\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+表 \ref{tab:poa_scale_stats} 汇总了不同问题规模下均衡效率损失的比较结果。其中，社会成本最优解反映了系统能够达到的最好状态，而最差纳什均衡则对应去中心化博弈可能停留的低效稳定状态；POA 则进一步刻画了二者之间的相对效率差距。
+
+运行 CCGA-NES 后可得，中规模场景下系统的 POA 约为 1.29。这意味着，在本章设计的换电资源分配博弈中，去中心化均衡状态下的系统效率损失约为 29\%，即最差纳什均衡的社会总成本比社会成本最优解高出近 29\%。这一结果表明，虽然存在一定程度的效率损失，但在本章构建的中规模静态换电资源分配场景中，去中心化决策机制仍能实现相对较好的系统性能。当问题规模扩大到大规模时，POA 上升至约 1.55，表明在更复杂的场景中，去中心化均衡更容易带来显著的效率损失，因此有必要借助本文提出的搜索与引导机制来获得更优的均衡解。
+
+\section{本章小结}
+本章实验围绕可行性、稳定性与系统效率能否统一这一问题，对 CCGA-NES 进行了机制层面的验证。现有结果表明，在当前三类规模场景和统一预算下，纯进化方法难以保证均衡稳定，纯 NES 方法虽能快速收敛却容易停留在高成本局部均衡，而结合协同进化与局部最佳响应搜索的 CCGA-NES 在所比较方法中表现出更好的综合趋势。这种优势与三个机制直接相关。独占约束保持编码把进化过程约束在可行域附近，减少了不可行个体对预算的消耗。协同进化通过分组演化降低了高维组合空间的搜索压力。NES 则把是否为均衡从隐含目标变成显式可检验、可修正的步骤。三者配合后，算法既不会把大量评估次数浪费在冲突解上，也不会在低成本但不稳定的候选解附近停留。
+
+因此，第三章实验的核心结论是：在静态、同步、带显式独占约束的换电资源分配场景中，将 NES 作为局部搜索策略引入协同进化框架，比单一全局搜索或单一局部均衡搜索更适合获得低社会成本且不存在单边偏离动机的解。
